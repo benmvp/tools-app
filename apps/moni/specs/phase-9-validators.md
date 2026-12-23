@@ -20,9 +20,11 @@
 ## Project Overview
 
 ### Goal
+
 Add 5-6 professional validation tools to Codemata with IDE-like validation UX featuring inline error highlighting and detailed error panels.
 
 ### Current State
+
 - **Total Tools:** 24 (8 formatters + 6 minifiers + 5 encoders + 5 validators)
 - **Phase 9 Completed:** January 31, 2026
 
@@ -52,38 +54,42 @@ Add 5-6 professional validation tools to Codemata with IDE-like validation UX fe
 
 ### Architecture Decisions
 
-| Decision | Choice | Rationale |
-|----------|--------|-----------|
-| **Component Strategy** | Bespoke per tool | Each validator has unique UI needs |
-| **Code Reuse** | Shared utilities (not components) | DRY for diagnostics, flexibility for UI |
-| **Validation Trigger** | Manual button click | Expected UX, simpler implementation |
-| **Error Display** | CodeMirror inline + panel below | Professional IDE-like experience |
-| **Error Decorations** | Shared utilities wrapping `@codemirror/lint` | Consistent look, easy implementation |
-| **Example Data** | Pre-loaded broken code | Zero-friction onboarding, SEO benefit |
-| **Mobile Optimization** | Subtle tweaks (font, spacing) | Better UX without major refactoring |
-| **Error Click Behavior** | Smooth scroll → highlight → move cursor | Natural IDE behavior |
+| Decision                 | Choice                                       | Rationale                               |
+| ------------------------ | -------------------------------------------- | --------------------------------------- |
+| **Component Strategy**   | Bespoke per tool                             | Each validator has unique UI needs      |
+| **Code Reuse**           | Shared utilities (not components)            | DRY for diagnostics, flexibility for UI |
+| **Validation Trigger**   | Manual button click                          | Expected UX, simpler implementation     |
+| **Error Display**        | CodeMirror inline + panel below              | Professional IDE-like experience        |
+| **Error Decorations**    | Shared utilities wrapping `@codemirror/lint` | Consistent look, easy implementation    |
+| **Example Data**         | Pre-loaded broken code                       | Zero-friction onboarding, SEO benefit   |
+| **Mobile Optimization**  | Subtle tweaks (font, spacing)                | Better UX without major refactoring     |
+| **Error Click Behavior** | Smooth scroll → highlight → move cursor      | Natural IDE behavior                    |
 
 ### Tool-Specific Decisions
 
 #### JSON Validator
+
 - **Validation:** Syntax + optional JSON Schema via `ajv`
 - **UI Layout:** Input above, collapsible schema below (collapsed by default)
 - **Success State:** Minimal "Valid JSON" message (no metadata noise)
 - **Example:** 1-2 obvious errors (trailing comma)
 
 #### Regex Tester
+
 - **Flags:** Checkbox buttons (visual, easy to toggle)
 - **Match Display:** Highlighted in CodeMirror + expandable details panel
 - **Match Details:** Compact default, expandable for full capture group tree
 - **Example:** Working regex ready to test (email pattern)
 
 #### HTML Validator
+
 - **Library:** `html-validate` (full-throttle, structural + a11y + best practices)
 - **Error Grouping:** Separate sections for errors vs warnings
 - **Success State:** Minimal "Looking good! Your HTML is valid." message
 - **Example:** 2-3 errors (structural + a11y)
 
 #### CSS Validator
+
 - **Library:** `css-tree` (strict CSS parser with onParseError callback)
 - **Focus:** Strict syntax validation (catches missing semicolons, colons, invalid properties)
 - **Success State:** Minimal "Your CSS is valid!" message
@@ -91,6 +97,7 @@ Add 5-6 professional validation tools to Codemata with IDE-like validation UX fe
 - **Note:** PostCSS was too lenient (auto-fixes errors), css-tree provides proper validation
 
 #### XML Validator
+
 - **Library:** `fast-xml-parser` (better error messages with line/column), fallback to `xml2js` if no line numbers
 - **Focus:** Well-formedness (unclosed tags, mismatched tags)
 - **Success State:** Minimal "Valid XML" message
@@ -98,6 +105,7 @@ Add 5-6 professional validation tools to Codemata with IDE-like validation UX fe
 - **Example:** 1-2 structural errors (adjusted based on parser capability)
 
 ### Mobile Considerations
+
 - Larger font in editors (16px minimum)
 - Full-width validation buttons
 - Comfortable touch targets (44px minimum)
@@ -148,6 +156,7 @@ Add 5-6 professional validation tools to Codemata with IDE-like validation UX fe
 ```
 
 **Success State:**
+
 ```
 ┌─────────────────────────────────────┐
 │ ✓ Valid JSON                        │
@@ -676,6 +685,7 @@ function ValidationSuccess({ metadata }: { metadata?: Record<string, any> }) {
 #### Tasks
 
 1. **Create directory structure**
+
    ```bash
    mkdir -p app/validators/[slug]
    mkdir -p components/validators
@@ -683,6 +693,7 @@ function ValidationSuccess({ metadata }: { metadata?: Record<string, any> }) {
    ```
 
 2. **Install dependencies**
+
    ```bash
    pnpm --filter codemata add @codemirror/lint ajv html-validate postcss postcss-safe-parser xml2js
    pnpm --filter codemata add -D @types/xml2js
@@ -777,6 +788,7 @@ export const ALL_TOOLS = {
 ```
 
 #### Deliverables
+
 - ✅ Validators visible in navigation with "Coming Soon" badges
 - ✅ Category landing page showing all validators
 - ✅ All shared utilities ready to use
@@ -1263,6 +1275,7 @@ function MatchDetails({ match, index }: { match: RegexMatch; index: number }) {
 **Completed:** January 25, 2026
 
 **Key Features Implemented:**
+
 - html-validate with recommended preset
 - Severity mapping (2→errors, 1→warnings)
 - 65/35 horizontal layout (desktop), stacked (mobile)
@@ -1361,6 +1374,7 @@ export async function validateCss(input: string): Promise<ValidationResult> {
 **Completed:** January 25, 2026
 
 **Key Features Implemented:**
+
 - fast-xml-parser with excellent line/column error reporting
 - User-friendly error messages ("Mismatched tag: expected </item>, found </wrong>")
 - 65/35 horizontal layout (desktop), stacked (mobile)
@@ -1448,6 +1462,7 @@ function formatUserFriendlyMessage(message: string): string {
 **Completed:** January 30, 2026
 
 **Key Features Implemented:**
+
 - Node.js built-in URL constructor (no external validation libraries)
 - Permissive validation (accepts any protocol including localhost, IPs)
 - Smart metadata display (only shows non-default ports, optional fields)
@@ -1468,6 +1483,7 @@ function formatUserFriendlyMessage(message: string): string {
 **Completed:** January 31, 2026
 
 **Key Features Implemented:**
+
 - AI content generation for all 5 validators (ValidatorIntro, ValidatorAIContent components)
 - Extended AI system (getValidatorContent(), validator prompts, schema validation)
 - Complete metadata for all validators (SEO titles/descriptions, OpenGraph images, canonical URLs, JSON-LD)
@@ -1593,12 +1609,14 @@ This ensures CI validates all validator pages for proper SEO metadata, OG images
 ### Phase 9.9: Testing & Polish (Day 14-15)
 
 #### Unit Tests
+
 - Test all server actions
 - Edge cases and error handling
 - Schema validation edge cases
 - Regex flag combinations
 
 #### E2E Tests (Sample-Based)
+
 ```typescript
 // tests/e2e/validators.spec.ts
 test.describe("JSON Validator", () => {
@@ -1621,12 +1639,14 @@ test.describe("JSON Validator", () => {
 ```
 
 #### Mobile Testing
+
 - Test on iPhone 13 viewport
 - Verify touch targets ≥ 44px
 - Check responsive layout
 - Test collapsible schema
 
 #### Accessibility
+
 - Keyboard navigation
 - Screen reader labels
 - Color contrast
@@ -1639,11 +1659,13 @@ test.describe("JSON Validator", () => {
 ### Unit Tests
 
 **Coverage Requirements:**
+
 - All server actions (100%)
 - Shared utilities (100%)
 - Error parsing functions (100%)
 
 **Test Cases:**
+
 - Valid input
 - Invalid input (various error types)
 - Edge cases (empty, very large)
@@ -1652,11 +1674,13 @@ test.describe("JSON Validator", () => {
 ### E2E Tests
 
 **Sample-Based Approach:**
+
 - Test 1-2 representative validators (JSON + HTML)
 - Test shared behavior once (validation flow, error clicking)
 - Desktop + mobile viewports
 
 **Test Scenarios:**
+
 - Pre-loaded broken example validates and shows errors
 - Click error scrolls to line and highlights
 - Success state shows metadata
@@ -1665,12 +1689,14 @@ test.describe("JSON Validator", () => {
 ### Accessibility Tests
 
 **Standards:**
+
 - WCAG 2.1 Level AA
 - Keyboard navigation
 - Screen reader compatibility
 - Color contrast (4.5:1 minimum)
 
 **Checks:**
+
 - All interactive elements keyboard accessible
 - Error panel items have proper labels
 - Color not sole indicator (icons + text)
@@ -1681,6 +1707,7 @@ test.describe("JSON Validator", () => {
 ## Success Criteria
 
 ### Functional Requirements
+
 - [ ] 5-6 validators working end-to-end
 - [ ] Inline error highlighting via CodeMirror lint
 - [ ] Error panel with clickable errors
@@ -1692,6 +1719,7 @@ test.describe("JSON Validator", () => {
 - [ ] Validation button states (loading, disabled)
 
 ### Quality Requirements
+
 - [ ] All unit tests passing (100% coverage for actions)
 - [ ] E2E tests covering sample validators
 - [ ] WCAG 2.1 Level AA compliance
@@ -1700,6 +1728,7 @@ test.describe("JSON Validator", () => {
 - [ ] No console errors or warnings
 
 ### Integration Requirements
+
 - [ ] Tools appear in navigation sidebar
 - [ ] Search index includes validators
 - [ ] Sitemap includes validator pages
@@ -1712,19 +1741,19 @@ test.describe("JSON Validator", () => {
 
 ## Timeline
 
-| Phase | Duration | Deliverable | Status |
-|-------|----------|-------------|--------|
-| **9.1 Foundation** | 2 days | Shared utilities + structure | ✅ Complete |
-| **9.2 JSON Validator** | 2 days | Full JSON validator with schema | ✅ Complete |
-| **9.3 Regex Tester** | 2 days | Regex tester with highlighting | 📋 Planned |
-| **9.4 HTML Validator** | 2 days | HTML validator with html-validate | ✅ Complete |
-| **9.5 CSS Validator** | 1 day | CSS syntax validator (css-tree) | ✅ Complete |
-| **9.6 XML Validator** | 1 day | XML structure validator | 📋 Next |
-| **9.7 Integration** | 2 days | Site integration + data updates | 🔄 Ongoing |
-| **9.8 AI Content** | 1 day | Generate AI content for all tools | 📋 Planned |
-| **9.9 Testing** | 2 days | Unit + E2E + accessibility tests | 🔄 Ongoing |
-| **9.10 Deploy** | 1 day | Production deployment + monitoring | 📋 Planned |
-| **Total** | **16 days** | **5-6 validators live** | **3/6 done** |
+| Phase                  | Duration    | Deliverable                        | Status       |
+| ---------------------- | ----------- | ---------------------------------- | ------------ |
+| **9.1 Foundation**     | 2 days      | Shared utilities + structure       | ✅ Complete  |
+| **9.2 JSON Validator** | 2 days      | Full JSON validator with schema    | ✅ Complete  |
+| **9.3 Regex Tester**   | 2 days      | Regex tester with highlighting     | 📋 Planned   |
+| **9.4 HTML Validator** | 2 days      | HTML validator with html-validate  | ✅ Complete  |
+| **9.5 CSS Validator**  | 1 day       | CSS syntax validator (css-tree)    | ✅ Complete  |
+| **9.6 XML Validator**  | 1 day       | XML structure validator            | 📋 Next      |
+| **9.7 Integration**    | 2 days      | Site integration + data updates    | 🔄 Ongoing   |
+| **9.8 AI Content**     | 1 day       | Generate AI content for all tools  | 📋 Planned   |
+| **9.9 Testing**        | 2 days      | Unit + E2E + accessibility tests   | 🔄 Ongoing   |
+| **9.10 Deploy**        | 1 day       | Production deployment + monitoring | 📋 Planned   |
+| **Total**              | **16 days** | **5-6 validators live**            | **3/6 done** |
 
 **Buffer for unknowns:** +2 days = **18 days total**
 
@@ -1761,13 +1790,13 @@ test.describe("JSON Validator", () => {
 
 ## Risks & Mitigations
 
-| Risk | Impact | Mitigation |
-|------|--------|-----------|
-| CodeMirror lint integration complexity | Medium | Use existing lint API, reference docs |
-| Error line/column parsing varies by library | Medium | Create standardized conversion utilities |
-| Match highlighting performance (Regex) | Low | Limit test string length, debounce |
-| Schema validation complexity | Medium | Start simple, iterate based on feedback |
-| Mobile layout issues | Low | Test early, use existing responsive patterns |
+| Risk                                        | Impact | Mitigation                                   |
+| ------------------------------------------- | ------ | -------------------------------------------- |
+| CodeMirror lint integration complexity      | Medium | Use existing lint API, reference docs        |
+| Error line/column parsing varies by library | Medium | Create standardized conversion utilities     |
+| Match highlighting performance (Regex)      | Low    | Limit test string length, debounce           |
+| Schema validation complexity                | Medium | Start simple, iterate based on feedback      |
+| Mobile layout issues                        | Low    | Test early, use existing responsive patterns |
 
 ---
 
@@ -1776,12 +1805,14 @@ test.describe("JSON Validator", () => {
 ### Metrics to Track
 
 **Week 1:**
+
 - Validator page views
 - Validation button clicks
 - Error panel interactions
 - Mobile vs desktop usage
 
 **Month 1:**
+
 - Organic search traffic
 - Time on page
 - Return visitor rate
@@ -1790,6 +1821,7 @@ test.describe("JSON Validator", () => {
 ### Iteration Opportunities
 
 **Based on Analytics:**
+
 1. Add more validators (URL, OpenAPI, etc.)
 2. Enhance JSON validator with examples
 3. Add "Copy Fixed Code" button
@@ -1797,6 +1829,7 @@ test.describe("JSON Validator", () => {
 5. Dark mode syntax highlighting optimization
 
 **Based on User Feedback:**
+
 1. Export validation reports
 2. Batch validation (multiple files)
 3. Custom validation rules

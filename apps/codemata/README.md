@@ -13,6 +13,7 @@ Codemata is a Next.js web application providing high-quality code formatters and
 Codemata offers **23 free developer tools** (as of Phase 10.4):
 
 ### Formatters (8 tools)
+
 - CSS/SCSS Formatter
 - GraphQL Formatter
 - HTML Formatter
@@ -24,6 +25,7 @@ Codemata offers **23 free developer tools** (as of Phase 10.4):
 - YAML Formatter
 
 ### Minifiers (6 tools)
+
 - CSS/SCSS Minifier
 - HTML Minifier
 - JavaScript/TypeScript Minifier
@@ -32,6 +34,7 @@ Codemata offers **23 free developer tools** (as of Phase 10.4):
 - XML Minifier
 
 ### Validators (7 tools)
+
 - CSS Validator
 - Dockerfile Validator
 - HTML Validator
@@ -41,6 +44,7 @@ Codemata offers **23 free developer tools** (as of Phase 10.4):
 - YAML Validator
 
 ### Encoders & Decoders (5 tools)
+
 - Base64 Encoder/Decoder
 - HTML Entity Encoder/Decoder
 - JavaScript String Encoder/Decoder
@@ -48,9 +52,11 @@ Codemata offers **23 free developer tools** (as of Phase 10.4):
 - URL Encoder/Decoder
 
 ### Generators (1 tool)
+
 - .gitignore Generator
 
 ### Viewers (1 tool)
+
 - GitHub Markdown Previewer (with syntax highlighting and XSS protection)
 
 ### Goals
@@ -79,6 +85,7 @@ tools-app/
 ```
 
 **Why monorepo?**
+
 - Code reuse across multiple tool apps
 - Consistent development patterns
 - Centralized dependency management
@@ -89,6 +96,7 @@ tools-app/
 **1. Server-Side Transformations**
 
 All code transformations run server-side via Next.js Server Actions (`"use server"`):
+
 - ✅ **Security** - No arbitrary code execution in browser
 - ✅ **Bundle size** - Heavy libraries stay server-side
 - ✅ **Consistency** - Same transformation logic for all users
@@ -96,6 +104,7 @@ All code transformations run server-side via Next.js Server Actions (`"use serve
 **2. AI Content System**
 
 Powered by **Gemini 2.0 Flash** with environment-aware behavior:
+
 - **Production builds** (`VERCEL_ENV=production`) - Pre-render ALL pages during build for optimal SEO
 - **Preview builds** (`VERCEL_ENV=preview`) - On-demand generation with 24-hour ISR caching
 - **Local dev** (`next dev`) - AI generation **DISABLED** by default (tools work perfectly without it)
@@ -103,6 +112,7 @@ Powered by **Gemini 2.0 Flash** with environment-aware behavior:
 **3. Centralized Tool Registry**
 
 All tool metadata lives in `lib/tools-data.ts`:
+
 - Record-based structure for O(1) lookups by slug
 - Alphabetically sorted by display name for easy navigation
 - Inlined example code (no separate files)
@@ -114,53 +124,53 @@ All tool metadata lives in `lib/tools-data.ts`:
 
 ### Core Stack
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **Next.js** | 15.x | App Router, Server Actions, ISR |
-| **React** | 19.x | UI framework |
-| **TypeScript** | 5.x | Type safety |
-| **Tailwind CSS** | 4.x | Styling |
-| **pnpm** | Latest | Package management |
-| **Turborepo** | Latest | Monorepo build orchestration |
+| Technology       | Version | Purpose                         |
+| ---------------- | ------- | ------------------------------- |
+| **Next.js**      | 15.x    | App Router, Server Actions, ISR |
+| **React**        | 19.x    | UI framework                    |
+| **TypeScript**   | 5.x     | Type safety                     |
+| **Tailwind CSS** | 4.x     | Styling                         |
+| **pnpm**         | Latest  | Package management              |
+| **Turborepo**    | Latest  | Monorepo build orchestration    |
 
 ### Code Transformation
 
-| Library | Purpose |
-|---------|---------|
-| **Prettier** | Format CSS, GraphQL, HTML, JS/TS, JSON, Markdown, XML, YAML |
-| **Terser** | Minify JavaScript/TypeScript |
-| **clean-css** | Minify CSS/SCSS |
-| **html-minifier-terser** | Minify HTML |
-| **minify-xml** | Minify XML |
-| **svgo** | Minify SVG |
+| Library                  | Purpose                                                     |
+| ------------------------ | ----------------------------------------------------------- |
+| **Prettier**             | Format CSS, GraphQL, HTML, JS/TS, JSON, Markdown, XML, YAML |
+| **Terser**               | Minify JavaScript/TypeScript                                |
+| **clean-css**            | Minify CSS/SCSS                                             |
+| **html-minifier-terser** | Minify HTML                                                 |
+| **minify-xml**           | Minify XML                                                  |
+| **svgo**                 | Minify SVG                                                  |
 
 ### UI Components
 
-| Library | Purpose |
-|---------|---------|
-| **CodeMirror 6** | Syntax-highlighted code editor |
-| **Radix UI** | Accessible component primitives |
-| **Lucide React** | Icon system |
-| **Sonner** | Toast notifications |
+| Library          | Purpose                         |
+| ---------------- | ------------------------------- |
+| **CodeMirror 6** | Syntax-highlighted code editor  |
+| **Radix UI**     | Accessible component primitives |
+| **Lucide React** | Icon system                     |
+| **Sonner**       | Toast notifications             |
 
 ### AI & Content
 
-| Library | Purpose |
-|---------|---------|
-| **Google Generative AI SDK** | Gemini API client |
-| **Zod** | Schema validation for AI responses |
-| **@vercel/og** | Dynamic OpenGraph image generation |
+| Library                      | Purpose                            |
+| ---------------------------- | ---------------------------------- |
+| **Google Generative AI SDK** | Gemini API client                  |
+| **Zod**                      | Schema validation for AI responses |
+| **@vercel/og**               | Dynamic OpenGraph image generation |
 
 ### Development Tools
 
-| Tool | Purpose |
-|------|---------|
-| **Biome** | Linting and formatting |
-| **Vitest** | Unit testing |
-| **Playwright** | E2E testing (desktop + mobile) |
+| Tool                     | Purpose                                 |
+| ------------------------ | --------------------------------------- |
+| **Biome**                | Linting and formatting                  |
+| **Vitest**               | Unit testing                            |
+| **Playwright**           | E2E testing (desktop + mobile)          |
 | **@axe-core/playwright** | Accessibility testing (WCAG 2.0/2.1 AA) |
-| **Lighthouse CI** | Performance & quality benchmarking |
-| **TypeScript** | Type checking |
+| **Lighthouse CI**        | Performance & quality benchmarking      |
+| **TypeScript**           | Type checking                           |
 
 ---
 
@@ -198,6 +208,7 @@ VERCEL_ENV=preview  # Enables AI in dev mode
 ```
 
 **Without AI setup:**
+
 - Tools work perfectly (transformations are independent of AI)
 - AI content sections simply won't render
 - Ideal for development focused on tool functionality
@@ -295,23 +306,28 @@ All checks must pass before committing to maintain code quality.
 ### What Each Check Does
 
 **`pnpm format`**
+
 - Auto-fixes formatting issues with Biome
 - Ensures consistent code style
 
 **`pnpm lint`**
+
 - Checks for code quality issues
 - Enforces best practices
 
 **`pnpm type-check`**
+
 - Verifies TypeScript compilation
 - Catches type errors before runtime
 
 **`pnpm test`**
+
 - Runs unit tests (Vitest)
 - Tests all Server Actions directly
 - Validates transformation logic
 
 **`pnpm verify-metadata`**
+
 - Validates metadata for all pages
 - Checks OG image URLs are correct
 - Ensures no missing titles/descriptions
@@ -329,6 +345,7 @@ Codemata has comprehensive test coverage:
 - **Performance** (Lighthouse CI) - Quality benchmarking
 
 **Quick Start:**
+
 ```bash
 pnpm test         # Unit tests
 pnpm test:e2e     # E2E tests (requires production build)
@@ -336,6 +353,7 @@ pnpm lighthouse   # Performance benchmarks
 ```
 
 📖 **See [TESTING.md](TESTING.md) for comprehensive testing documentation**, including:
+
 - How to run all test types
 - E2E and accessibility test coverage
 - CI/CD pipeline details
@@ -351,20 +369,24 @@ pnpm lighthouse   # Performance benchmarks
 CI runs on all PRs and pushes to `main` via `.github/workflows/ci.yml` with a hybrid 3-stage approach:
 
 **Stage 1 (Parallel) - Fast Quality Checks:**
+
 - Type checking (`tsc --noEmit`)
 - Linting (`biome check`)
 - Code formatting validation (`biome format`)
 
 **Stage 2 (Sequential) - Build & Unit Tests:**
+
 - Build production bundle (`next build`)
 - Upload build artifact for Stage 3
 - Run unit tests (`vitest run`)
 
 **Stage 3 (Parallel) - Comprehensive Validation:**
+
 - E2E tests (`playwright test`)
 - Lighthouse CI (performance/accessibility thresholds)
 
 **Branch Protection:**
+
 - All checks must pass before merging to `main`
 - Ensures production deployments are always validated
 
@@ -384,12 +406,14 @@ CI runs on all PRs and pushes to `main` via `.github/workflows/ci.yml` with a hy
 **Production:** [codemata.benmvp.com](https://codemata.benmvp.com)
 
 **How it works:**
+
 1. Push to `main` branch triggers automatic Vercel deployment
 2. Vercel sets `VERCEL_ENV=production`
 3. Build process pre-renders all pages with AI content
 4. Pages are served statically with 24-hour ISR revalidation
 
 **Preview Deployments:**
+
 - Every Git push creates a unique preview URL
 - AI content generated on-demand (first request)
 - Cached for 24 hours after first visit
@@ -439,6 +463,7 @@ See [docs/OG_IMAGE_CACHE_BUSTING.md](docs/OG_IMAGE_CACHE_BUSTING.md) for details
 ## Adding a New Tool
 
 1. **Create Server Action** in `app/formatters/actions.ts`:
+
    ```typescript
    export async function formatMyTool(input: string, config: FormatConfig) {
      return await format(input, { parser: "mytool", ...config });
@@ -446,6 +471,7 @@ See [docs/OG_IMAGE_CACHE_BUSTING.md](docs/OG_IMAGE_CACHE_BUSTING.md) for details
    ```
 
 2. **Add tool to registry** in `lib/tools-data.ts`:
+
    ```typescript
    export const FORMATTER_TOOLS: Record<string, Tool> = {
      "my-tool-formatter": {
@@ -532,10 +558,12 @@ pnpm test:e2e --project=iphone-13
 ```
 
 **Test Projects:**
+
 - `firefox-desktop` (1920×1080) - Full desktop experience
 - `iphone-13` (390×844) - iOS Safari mobile testing
 
 **Configuration:**
+
 - Workers: 1 locally (sequential), 2 in CI (parallel)
 - BaseURL: http://localhost:3333 (production build via `next start`)
 - Video: Retained on failure for debugging
@@ -544,6 +572,7 @@ pnpm test:e2e --project=iphone-13
 ### E2E Test Coverage (116 tests passing)
 
 **Desktop Tests (26 tests):**
+
 - Navigation between pages (home, categories, tools)
 - Tool functionality (8 formatters + 6 minifiers)
 - Configuration options (indentation, trailing commas, etc.)
@@ -554,6 +583,7 @@ pnpm test:e2e --project=iphone-13
 - SEO metadata validation (titles, descriptions, OG images, canonical URLs)
 
 **Mobile Tests (9 tests):**
+
 - Mobile header and navigation drawer
 - Touch targets (44px minimum per WCAG 2.5.5)
 - Mobile menu interactions
@@ -563,7 +593,8 @@ pnpm test:e2e --project=iphone-13
 
 **Accessibility Tests (81 tests total):**
 
-*WCAG Compliance (42 tests):*
+_WCAG Compliance (42 tests):_
+
 - Home page compliance
 - Category pages (formatters, minifiers)
 - All tool pages (formatters and minifiers)
@@ -571,7 +602,8 @@ pnpm test:e2e --project=iphone-13
 - Dark mode testing (desktop + mobile)
 - CodeMirror editor wrapped in accessible sections
 
-*Keyboard Navigation (12 tests desktop, 12 skipped mobile):*
+_Keyboard Navigation (12 tests desktop, 12 skipped mobile):_
+
 - Tab order follows logical flow
 - Focus indicators visible on all interactive elements
 - Enter activates buttons/links
@@ -582,7 +614,8 @@ pnpm test:e2e --project=iphone-13
 - Sidebar collapse/expand
 - Skip links to main content
 
-*Screen Reader (27 tests, 1 skipped mobile):*
+_Screen Reader (27 tests, 1 skipped mobile):_
+
 - ARIA labels on all interactive elements
 - Proper ARIA roles (dialog, menu, button)
 - Tool configuration dropdowns properly labeled
@@ -599,6 +632,7 @@ pnpm test:e2e --project=iphone-13
 ✅ **WCAG 2.0/2.1 Level AA** compliance achieved across all pages
 
 **Standards Met:**
+
 - Color contrast: 4.5:1 minimum ratio for all text
 - Touch targets: 44px minimum (mobile)
 - Semantic HTML: `<section>`, `<nav>`, `<main>`, etc.
@@ -607,6 +641,7 @@ pnpm test:e2e --project=iphone-13
 - Focus indicators: Visible on all interactive elements
 
 **Component Accessibility:**
+
 - Button touch targets: 44px via `size="icon-touch"` variant
 - Mobile header: All buttons properly labeled ("Open navigation menu", "Search tools", "Toggle theme")
 - Code editor: Semantic `<section>` with unique IDs and aria-labelledby
@@ -615,6 +650,7 @@ pnpm test:e2e --project=iphone-13
 - Color contrast: CategoryBackLink and NavigationList meet 5.5+:1 ratio
 
 **CodeMirror Handling:**
+
 - 3rd-party library internals excluded from axe scans
 - Wrapped in accessible `<section>` element with proper ARIA labeling
 - Keyboard navigation fully functional
@@ -629,6 +665,7 @@ pnpm lighthouse
 ```
 
 **Pages Tested:**
+
 - Home page
 - Formatters category
 - Minifiers category
@@ -638,12 +675,14 @@ pnpm lighthouse
 - CSS Minifier (example minifier)
 
 **Thresholds (all passing):**
+
 - Performance ≥ 90%
 - Accessibility ≥ 93%
 - Best Practices ≥ 90%
 - SEO ≥ 95%
 
 **Configuration:**
+
 - Desktop preset with realistic throttling
 - 3 runs per page for consistency
 - RTT: 40ms, Throughput: 10240 kbps
@@ -682,23 +721,28 @@ All checks must pass to ensure production-ready code quality.
 ### Troubleshooting E2E Tests
 
 **Test Failures:**
+
 - Check test video in `test-results/` folder (saved on failure)
 - Run with `--ui` flag for interactive debugging
 - Verify production build is running (`pnpm build && PORT=3333 pnpm start`)
 
 **Port Already in Use:**
+
 - Kill process on port 3333: `lsof -ti:3333 | xargs kill`
 - Or change port in `playwright.config.ts` baseURL
 
 **Timeout Issues:**
+
 - Increase timeout in `playwright.config.ts` if tests fail on slow machines
 - Check network tab for slow API calls
 
 **Mobile Tests Failing:**
+
 - Mobile keyboard tests are automatically skipped (touch devices don't have keyboards)
 - Sidebar tests are skipped on mobile (hidden by default)
 
 **Accessibility Violations:**
+
 - Run axe DevTools browser extension to debug locally
 - CodeMirror internals (.cm-content, .cm-scroller) are excluded from scans
 - Check color contrast with browser DevTools
@@ -743,6 +787,7 @@ pnpm test:lighthouse
 ### Test Coverage
 
 **E2E Tests** (~40 tests):
+
 - ✅ All 15 tool pages (9 formatters + 6 minifiers)
 - ✅ Configuration changes (indentation options)
 - ✅ Error handling (invalid code)
@@ -752,6 +797,7 @@ pnpm test:lighthouse
 - ✅ SEO metadata validation (titles, OG images, canonical URLs)
 
 **Accessibility Tests** (~45 tests):
+
 - ✅ WCAG AA compliance (all 17 pages via axe-core)
 - ✅ Keyboard navigation (Tab, Enter, Esc, focus visible)
 - ✅ Screen reader compatibility (ARIA labels, roles, announcements)
@@ -759,9 +805,11 @@ pnpm test:lighthouse
 - ✅ Focus management & heading hierarchy
 
 **Lighthouse CI** (7 pages tested):
+
 - Home, category pages, first 2 tools per category
 
 **Blocking Thresholds:**
+
 - Performance ≥ 90
 - Accessibility ≥ 95
 - Best Practices ≥ 90
@@ -780,18 +828,22 @@ Total: ~10 minutes
 ### Troubleshooting
 
 **E2E timeouts:**
+
 - Verify production server running: `curl http://localhost:3001`
 - Check build exists: `ls -la .next/`
 
 **Accessibility violations:**
+
 - Debug with: `pnpm test:e2e:ui`
 - View screenshots in Playwright HTML report
 
 **Lighthouse failures:**
+
 - Check reports in `.lighthouseci/` directory
 - Review thresholds in `lighthouserc.json`
 
 **Install browsers:**
+
 ```bash
 pnpm exec playwright install firefox
 ```
@@ -823,4 +875,3 @@ This is a personal project, but suggestions are welcome! Key principles:
 ## License
 
 © 2026 Ben Ilegbodu. All rights reserved.
-

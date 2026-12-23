@@ -17,11 +17,11 @@ One rule governs every forward transition:
 
 > Validators promote. Producers claim. Failure moves nothing.
 
-| Transition | Who | Kind |
-| --- | --- | --- |
-| `Ready for Planning` -> `Planning` | `spec` | claim |
-| `Planning` -> `Ready for Development` | `spec-validation` | promotion |
-| `Ready for Development` -> `In Development` | developer or implementation skill | claim |
+| Transition                                  | Who                               | Kind      |
+| ------------------------------------------- | --------------------------------- | --------- |
+| `Ready for Planning` -> `Planning`          | `spec`                            | claim     |
+| `Planning` -> `Ready for Development`       | `spec-validation`                 | promotion |
+| `Ready for Development` -> `In Development` | developer or implementation skill | claim     |
 
 Consequences that all stages depend on:
 
@@ -95,13 +95,13 @@ Every stage excludes `parked` from selection and notes it as skipped.
 
 Labels fall on five independent axes. A label answers exactly one question.
 
-| Axis | Question | Removable | Labels |
-| --- | --- | --- | --- |
-| Type | What kind of work is this? | Reclassify only | `bug`, `enhancement`, `documentation`, `question` |
-| Area | What part of the repo? | Reclassify only | `codemata`, `moni`, `convertly`, `skills`, `infra` |
-| Gate state | Which quality bars has it passed? | Yes | `validated-spec`, `validated-refinement` |
-| Holding state | Is progression held, and by what? | Yes | `blocked`, `parked` |
-| Provenance | Who did each stage? | Never | `agent-specced`, `agent-validated-spec`, `agent-refined`, `agent-validated-refinement` |
+| Axis          | Question                          | Removable       | Labels                                                                                 |
+| ------------- | --------------------------------- | --------------- | -------------------------------------------------------------------------------------- |
+| Type          | What kind of work is this?        | Reclassify only | `bug`, `enhancement`, `documentation`, `question`                                      |
+| Area          | What part of the repo?            | Reclassify only | `codemata`, `moni`, `convertly`, `skills`, `infra`                                     |
+| Gate state    | Which quality bars has it passed? | Yes             | `validated-spec`, `validated-refinement`                                               |
+| Holding state | Is progression held, and by what? | Yes             | `blocked`, `parked`                                                                    |
+| Provenance    | Who did each stage?               | Never           | `agent-specced`, `agent-validated-spec`, `agent-refined`, `agent-validated-refinement` |
 
 Rules:
 
@@ -127,14 +127,14 @@ next work item        -> Status="Ready for Development" AND label:validated-spec
 
 Every machine-authored comment starts with an HTML marker so other skills can locate it without parsing prose.
 
-| Marker | Author | Meaning |
-| --- | --- | --- |
-| `<!-- agent:spec-pr issue=N -->` | `spec` | Draft PR metadata and link back to the issue |
-| `<!-- agent:spec-created pr=N -->` | `spec` | Official issue comment linking draft PR and spec artifact |
-| `<!-- agent:spec-open-question -->` | `spec` | Human answer needed to resolve scope uncertainty |
-| `<!-- agent:spec-validation-pass -->` | `spec-validation` | Spec passed and item is ready for `Ready for Development` |
-| `<!-- agent:spec-validation-fail round=N -->` | `spec-validation` | Spec failed; `N` is the 1-based rejection count |
-| `<!-- agent:spec-validation-blocked -->` | `spec-validation` | External blocker found; item promoted or held while waiting |
+| Marker                                           | Author            | Meaning                                                                      |
+| ------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------- |
+| `<!-- agent:spec-pr issue=N -->`                 | `spec`            | Draft PR metadata and link back to the issue                                 |
+| `<!-- agent:spec-created pr=N -->`               | `spec`            | Official issue comment linking draft PR and spec artifact                    |
+| `<!-- agent:spec-open-question -->`              | `spec`            | Human answer needed to resolve scope uncertainty                             |
+| `<!-- agent:spec-validation-pass -->`            | `spec-validation` | Spec passed and item is ready for `Ready for Development`                    |
+| `<!-- agent:spec-validation-fail round=N -->`    | `spec-validation` | Spec failed; `N` is the 1-based rejection count                              |
+| `<!-- agent:spec-validation-blocked -->`         | `spec-validation` | External blocker found; item promoted or held while waiting                  |
 | `<!-- agent:spec-validation-circuit-breaker -->` | `spec-validation` | Rejection threshold reached; human input is required before rework continues |
 
 Never match on comment prose.
@@ -149,6 +149,7 @@ development-stage concern, not a spec-quality one. See
 for the canonical rules.
 
 PR description evolution:
+
 - In `Planning`: PR description serves as the spec review header (`<!-- agent:spec-pr issue=N -->`, `Refs #N`, link to spec plan).
 - In `Development` / `Code Review`: The developer updates the PR description with the actual changes implemented, testing evidence, changes `Refs #N` to `Closes #N` or `Fixes #N`, and marks the PR ready for review.
 

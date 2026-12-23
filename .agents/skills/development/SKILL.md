@@ -60,12 +60,12 @@ Resolve project and field IDs dynamically with `gh` each run:
 Process a single issue-backed item in `benmvp/tools-app` when either:
 
 - `Status="Ready for Development"`, `validated-spec` is present, it is not
-    `stale-spec` according to `SPEC_CRITERIA.md`, and both `blocked` and
-    `parked` are absent.
+  `stale-spec` according to `SPEC_CRITERIA.md`, and both `blocked` and
+  `parked` are absent.
 - `Status="In Development"`, `implementation-pending` is true according to
-    `DEVELOPMENT_CRITERIA.md`, both `blocked` and `parked` are absent, and the
-    rejection threshold has not been reached and no active development lease
-    exists.
+  `DEVELOPMENT_CRITERIA.md`, both `blocked` and `parked` are absent, and the
+  rejection threshold has not been reached and no active development lease
+  exists.
 
 This skill must work from issue-backed project items only. If multiple items
 qualify, pick the one with the highest `Priority` value, then the oldest
@@ -84,15 +84,15 @@ qualify, pick the one with the highest `Priority` value, then the oldest
    status or touching the branch. Reread issue comments and proceed only if
    this run ID is still the latest lease owner.
 6. Set `Status` to `In Development` and check out the issue's existing branch
-    (created by `/spec`); do not create a new branch or a new PR. The linked PR
-    may already be ready for review after a prior implementation pass; do not
-    require it to be a draft or change its draft state during rework.
+   (created by `/spec`); do not create a new branch or a new PR. The linked PR
+   may already be ready for review after a prior implementation pass; do not
+   require it to be a draft or change its draft state during rework.
 7. Confirm this run still owns the latest `development-started` lease before
-    posting `<!-- agent:development-lease-renewed issue=N run=ID -->` for each
-    implementation phase and long-running check, and confirm ownership again
-    before modifying the branch or publishing changes. If another run
-    supersedes it, stop without renewing, committing, pushing, or posting
-    readiness.
+   posting `<!-- agent:development-lease-renewed issue=N run=ID -->` for each
+   implementation phase and long-running check, and confirm ownership again
+   before modifying the branch or publishing changes. If another run
+   supersedes it, stop without renewing, committing, pushing, or posting
+   readiness.
 8. Implement each phase in the spec's implementation plan, in order.
 9. If the actual implementation must diverge from the spec (a scope, behavior,
    or approach change), update the spec file to reflect reality as you go. If

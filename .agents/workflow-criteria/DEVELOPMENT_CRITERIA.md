@@ -22,11 +22,11 @@ One rule governs every forward transition:
 
 > Validators promote. Producers claim. Failure moves nothing.
 
-| Transition | Who | Kind |
-| --- | --- | --- |
-| `Ready for Development` -> `In Development` | `development` | claim |
-| `In Development` -> `Code Review` | `development-validation` | promotion |
-| `Code Review` -> `Done` | a future stage (see [Beyond Code Review](#beyond-code-review)) | promotion |
+| Transition                                  | Who                                                            | Kind      |
+| ------------------------------------------- | -------------------------------------------------------------- | --------- |
+| `Ready for Development` -> `In Development` | `development`                                                  | claim     |
+| `In Development` -> `Code Review`           | `development-validation`                                       | promotion |
+| `Code Review` -> `Done`                     | a future stage (see [Beyond Code Review](#beyond-code-review)) | promotion |
 
 Consequences that all stages depend on:
 
@@ -127,13 +127,13 @@ Every stage excludes `parked` from selection and notes it as skipped.
 
 Labels fall on five independent axes. A label answers exactly one question.
 
-| Axis | Question | Removable | Labels |
-| --- | --- | --- | --- |
-| Type | What kind of work is this? | Reclassify only | `bug`, `enhancement`, `documentation`, `question` |
-| Area | What part of the repo? | Reclassify only | `codemata`, `moni`, `convertly`, `skills`, `infra` |
-| Gate state | Which quality bars has it passed? | Yes | `validated-refinement`, `validated-spec`, `validated-development` |
-| Holding state | Is progression held, and by what? | Yes | `blocked`, `parked` |
-| Provenance | Who did each stage? | Never | `agent-refined`, `agent-validated-refinement`, `agent-specced`, `agent-validated-spec`, `agent-developed`, `agent-validated-development` |
+| Axis          | Question                          | Removable       | Labels                                                                                                                                   |
+| ------------- | --------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Type          | What kind of work is this?        | Reclassify only | `bug`, `enhancement`, `documentation`, `question`                                                                                        |
+| Area          | What part of the repo?            | Reclassify only | `codemata`, `moni`, `convertly`, `skills`, `infra`                                                                                       |
+| Gate state    | Which quality bars has it passed? | Yes             | `validated-refinement`, `validated-spec`, `validated-development`                                                                        |
+| Holding state | Is progression held, and by what? | Yes             | `blocked`, `parked`                                                                                                                      |
+| Provenance    | Who did each stage?               | Never           | `agent-refined`, `agent-validated-refinement`, `agent-specced`, `agent-validated-spec`, `agent-developed`, `agent-validated-development` |
 
 Rules:
 
@@ -206,17 +206,17 @@ handoff.
 Every machine-authored comment starts with an HTML marker so other skills can
 locate it without parsing prose.
 
-| Marker | Author | Meaning |
-| --- | --- | --- |
-| `<!-- agent:development-started issue=N run=ID -->` | `development` | Claims or resumes implementation under a unique run ID |
-| `<!-- agent:development-lease-renewed issue=N run=ID -->` | `development` | Renews the active implementation run lease |
-| `<!-- agent:development-ready issue=N run=ID -->` | `development` | Records a completed implementation pass ready for validation |
-| `<!-- agent:development-released issue=N run=ID -->` | `development` | Releases the run lease after handoff or an orderly early exit |
-| `<!-- agent:development-deviation -->` | `development` | A material deviation from the spec, recorded for the issue author |
+| Marker                                                      | Author                   | Meaning                                                                                |
+| ----------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| `<!-- agent:development-started issue=N run=ID -->`         | `development`            | Claims or resumes implementation under a unique run ID                                 |
+| `<!-- agent:development-lease-renewed issue=N run=ID -->`   | `development`            | Renews the active implementation run lease                                             |
+| `<!-- agent:development-ready issue=N run=ID -->`           | `development`            | Records a completed implementation pass ready for validation                           |
+| `<!-- agent:development-released issue=N run=ID -->`        | `development`            | Releases the run lease after handoff or an orderly early exit                          |
+| `<!-- agent:development-deviation -->`                      | `development`            | A material deviation from the spec, recorded for the issue author                      |
 | `<!-- agent:development-validation-pass sha=<head-sha> -->` | `development-validation` | Implementation passed for the recorded PR head SHA and item is ready for `Code Review` |
-| `<!-- agent:development-validation-fail round=N -->` | `development-validation` | Implementation failed; `N` is the 1-based rejection count |
-| `<!-- agent:development-validation-blocked -->` | `development-validation` | External blocker found; item promoted or held while waiting |
-| `<!-- agent:development-validation-circuit-breaker -->` | `development-validation` | Rejection threshold reached; human input is required before rework continues |
+| `<!-- agent:development-validation-fail round=N -->`        | `development-validation` | Implementation failed; `N` is the 1-based rejection count                              |
+| `<!-- agent:development-validation-blocked -->`             | `development-validation` | External blocker found; item promoted or held while waiting                            |
+| `<!-- agent:development-validation-circuit-breaker -->`     | `development-validation` | Rejection threshold reached; human input is required before rework continues           |
 
 Never match on comment prose.
 
@@ -286,19 +286,19 @@ To guarantee the develop/reject cycle terminates:
    `<!-- agent:development-validation-fail` and explicitly address every cited
    gap.
 2. `development` posts a new `development-ready` marker only after completing
-  the requested rework and updating the PR. Validation must not select the
-  item again until that marker is newer than the latest failure marker.
+   the requested rework and updating the PR. Validation must not select the
+   item again until that marker is newer than the latest failure marker.
 3. `development-validation` counts rejections by prefix. Only comments whose
    marker begins with `<!-- agent:development-validation-fail` count toward the
-  breaker. `rejectionCount` is the number of matching issue comments. Routine
-  review comments or non-machine comments do not count.
+   breaker. `rejectionCount` is the number of matching issue comments. Routine
+   review comments or non-machine comments do not count.
 4. On the second rejection it posts an issue comment beginning with
-  `<!-- agent:development-validation-fail round=2 -->` and also containing
-  `<!-- agent:development-validation-circuit-breaker -->`. It removes
-  `validated-development`, sets `Status` to `In Development`, applies
-  `blocked`, and escalates for human input.
+   `<!-- agent:development-validation-fail round=2 -->` and also containing
+   `<!-- agent:development-validation-circuit-breaker -->`. It removes
+   `validated-development`, sets `Status` to `In Development`, applies
+   `blocked`, and escalates for human input.
 5. Once the count reaches 2, both stages skip the item entirely in sweep mode,
-  via `-label:blocked` and the rejection threshold.
+   via `-label:blocked` and the rejection threshold.
 
 ## Comment formatting rules
 

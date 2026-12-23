@@ -1,5 +1,7 @@
 {
+	"root": false,
 	"extends": ["../../packages/config/biome/nextjs.json"],
+	"vcs": { "root": "../.." },
 	"overrides": [
 		{
 			"includes": ["components/CodeEditor.tsx"],
@@ -8,6 +10,16 @@
 					"a11y": {
 						"noRedundantRoles": "off",
 						"useSemanticElements": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["components/validators/UrlValidator.tsx"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noArrayIndexKey": "off"
 					}
 				}
 			}

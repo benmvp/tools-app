@@ -2,6 +2,7 @@
 description: "Use when running any gh CLI command in this repository. Enforce non-interactive gh usage via explicit command flags without inline environment variable prefixes."
 name: "GitHub CLI Non-Interactive Usage"
 ---
+
 # GitHub CLI Non-Interactive Usage
 
 - This rule applies to all `gh` commands in this repository.
@@ -11,6 +12,7 @@ name: "GitHub CLI Non-Interactive Usage"
 - Summarize key command results for the user.
 
 Examples:
+
 - `gh pr checks 37`
 - `gh issue view 42 --json number,title,body,labels`
 - `gh issue comment 42 --body-file /tmp/comment.md`

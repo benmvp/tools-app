@@ -64,10 +64,10 @@ Resolve IDs dynamically with `gh` each run:
 In sweep mode, process an item when either is true:
 
 - `Status="In Development"` and it has `agent-developed` and no
-   `validated-development`, with a `development-ready` marker for the latest
-   run newer than its latest start/renewal and validation-fail markers, a
-   matching release marker newer than its readiness marker, and no active
-   development lease.
+  `validated-development`, with a `development-ready` marker for the latest
+  run newer than its latest start/renewal and validation-fail markers, a
+  matching release marker newer than its readiness marker, and no active
+  development lease.
 - `Status="Code Review"` and it is `stale-development` according to the
   staleness rules in `DEVELOPMENT_CRITERIA.md`
 
@@ -116,6 +116,7 @@ When all criteria pass:
 1. Post the pass review comment on the PR using the template in
    `VALIDATION_REPORT_TEMPLATE.md`.
 2. Post a confirmation comment on the issue recording the evaluated head SHA:
+
    ```markdown
    <!-- agent:development-validation-pass sha=<head-sha> -->
    ## Implementation validated
@@ -141,6 +142,7 @@ Any criterion unmet below the threshold:
    returns a stale item from `Code Review` to the rework column.
 4. Remove `validated-development` if present.
 5. Post a brief note on the issue after the project state updates:
+
    ```markdown
    <!-- agent:development-validation-fail round=N -->
    ## Implementation validation failed (Round N)

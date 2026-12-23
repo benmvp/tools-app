@@ -2,6 +2,7 @@
 description: "Use when working with branches, rebasing, syncing, pushing, or creating PRs in this repository. Enforce gh stack commands over direct git branch-history operations for stacked pull request workflows."
 name: "GitHub Stack Workflow"
 ---
+
 # GitHub Stack Workflow
 
 - Hard rule: use `gh stack` commands for stacked PR workflows, including branch creation, restacking, rebasing, syncing, and pushing, whenever an equivalent command exists.

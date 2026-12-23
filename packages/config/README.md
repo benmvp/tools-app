@@ -29,6 +29,7 @@ config/
 ### TypeScript
 
 **Next.js Apps:**
+
 ```json
 {
   "extends": "@repo/config/typescript/nextjs.json",
@@ -38,6 +39,7 @@ config/
 ```
 
 **Packages:**
+
 ```json
 {
   "extends": "@repo/config/typescript/package.json",
@@ -49,6 +51,7 @@ config/
 ### Biome
 
 **Next.js Apps:**
+
 ```json
 {
   "extends": ["../../packages/config/biome/nextjs.json"],
@@ -59,6 +62,7 @@ config/
 ```
 
 **Packages:**
+
 ```json
 {
   "extends": ["../../packages/config/biome/package.json"]
@@ -68,6 +72,7 @@ config/
 ### Vitest
 
 **Next.js Apps with React:**
+
 ```typescript
 import { nextjsConfig } from "@repo/config/vitest/nextjs";
 import { defineConfig } from "vitest/config";
@@ -76,6 +81,7 @@ export default defineConfig(nextjsConfig(__dirname));
 ```
 
 **Packages with React:**
+
 ```typescript
 import { reactConfig } from "@repo/config/vitest/react";
 import { defineConfig } from "vitest/config";
@@ -84,6 +90,7 @@ export default defineConfig(reactConfig);
 ```
 
 **Node-only Packages:**
+
 ```typescript
 import { baseConfig } from "@repo/config/vitest/base";
 import { defineConfig } from "vitest/config";

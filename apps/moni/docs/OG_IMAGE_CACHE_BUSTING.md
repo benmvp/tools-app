@@ -15,6 +15,7 @@ All OG images use a simple, consistent format:
 ```
 
 **Parameters:**
+
 - `title` - Main heading text (e.g., "Free Financial Calculators", "Simple Interest Calculator")
 - `description` - Supporting description text
 - `v` - Version number from `OG_IMAGE_VERSION` constant
@@ -24,21 +25,27 @@ All OG images use a simple, consistent format:
 Cache busting happens **automatically** when page content changes:
 
 **Home Page:**
+
 ```
 /api/og?title=14+Free+Developer+Tools&description=...&v=1
 ```
+
 - Adding a tool: `14` → `15` → URL changes → new image
 
 **Category Pages:**
+
 ```
 /api/og?title=8+Formatters&description=...&v=1
 ```
+
 - Adding a formatter: `8` → `9` → URL changes → new image
 
 **Tool Pages:**
+
 ```
 /api/og?title=JSON+Formatter&description=...&v=1
 ```
+
 - Each tool has unique title → unique URL → unique image
 - Tool name changes → URL changes → new image
 
@@ -60,6 +67,7 @@ This updates the `v` parameter in all OG image URLs, forcing fresh generation.
 ### What Requires Manual Busting
 
 **Increment OG_IMAGE_VERSION when:**
+
 - Changing image dimensions (though 1200×630 is standard)
 - Updating gradient colors or background
 - Modifying font sizes (title: 110px, description: 36px)
@@ -68,6 +76,7 @@ This updates the `v` parameter in all OG image URLs, forcing fresh generation.
 - Updating brand colors or styling
 
 **Don't increment when:**
+
 - Adding/removing tools (title text changes automatically)
 - Updating page descriptions (URL parameter changes automatically)
 - Changing metadata elsewhere (doesn't affect OG images)
@@ -144,6 +153,7 @@ pnpm verify-metadata
 ```
 
 This validates:
+
 - All 17 pages have OG images
 - URLs include title, description, and v parameters
 - Title text includes counts for home/category pages
@@ -167,12 +177,14 @@ http://localhost:3001/api/og?title=Test&description=Testing&v=1
 After deploying OG image changes:
 
 1. **Run verification script:**
+
    ```bash
    cd apps/moni
    pnpm verify-metadata  # Must pass 100%
    ```
 
 2. **Test image URLs:**
+
    ```bash
    curl -I https://moni.benmvp.com/api/og?title=Test&description=Test&v=1
    # Should return 200 OK with Content-Type: image/png
@@ -193,6 +205,7 @@ After deploying OG image changes:
 ### Issue: OG image shows old design after deploying
 
 **Solution:**
+
 1. Increment `OG_IMAGE_VERSION` in `lib/utils.ts`
 2. Redeploy
 3. Clear social media caches using debugger tools above
@@ -202,6 +215,7 @@ After deploying OG image changes:
 **Problem:** You added tools but the count still shows old number.
 
 **Solution:** This shouldn't happen with the new system. The count is embedded in the title parameter. Check:
+
 1. Did you restart the dev server?
 2. Is the tool properly added to `FORMATTER_TOOLS` or `MINIFIER_TOOLS`?
 3. Run `pnpm verify-metadata` to check actual URLs
@@ -213,6 +227,7 @@ After deploying OG image changes:
 ### Issue: OG image returns 500 error
 
 **Solution:**
+
 1. Check Vercel Edge Runtime logs in dashboard
 2. Verify `@vercel/og` package is installed (`pnpm list @vercel/og`)
 3. Check if title/description contain special characters that need encoding
@@ -220,6 +235,7 @@ After deploying OG image changes:
 ### Issue: Image displays but looks broken
 
 **Solution:**
+
 1. Verify image dimensions are 1200×630 (in `route.tsx`)
 2. Check if fonts are loading (Inter should be auto-loaded by Next.js)
 3. Test locally first: `http://localhost:3001/api/og?title=Test&description=Test&v=1`

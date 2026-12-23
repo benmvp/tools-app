@@ -38,18 +38,21 @@ Moni provides accurate, easy-to-use financial calculators for personal financial
 ### Key Differentiators
 
 **Accessibility Focused:**
+
 - Financial tools often hidden behind paywalls
 - Complex spreadsheets intimidate users
 - Moni = free, simple, mobile-friendly
 - Visual results (charts, graphs, breakdowns)
 
 **Not AI-Replaceable:**
+
 - Financial calculations need precision, not approximation
 - Users want to save/bookmark specific scenarios
 - AI chats lack visualization (charts, amortization tables)
 - Moni provides instant bookmarkable results
 
 **High Intent Audience:**
+
 - Users arrive with specific goals (payoff debt, save for house)
 - High engagement (long dwell time, multiple scenarios)
 - Strong monetization potential (financial product affiliate links)
@@ -59,6 +62,7 @@ Moni provides accurate, easy-to-use financial calculators for personal financial
 
 **⚠️ Accuracy Requirements:**
 Financial calculations must be **100% accurate**. Users make real financial decisions based on results. This requires:
+
 - Thorough testing (edge cases, rounding, leap years, compound frequency)
 - Review by financial literacy experts (or use battle-tested libraries)
 - Clear disclaimers ("This is not financial advice")
@@ -66,6 +70,7 @@ Financial calculations must be **100% accurate**. Users make real financial deci
 
 **Legal Disclaimers:**
 All financial calculators must include disclaimers:
+
 - "This calculator provides estimates for educational purposes only"
 - "Not financial, tax, or investment advice - consult a professional"
 - "Results depend on assumptions that may not reflect reality"
@@ -73,6 +78,7 @@ All financial calculators must include disclaimers:
 
 **Calculation Approach:**
 Unlike Codemata, Moni calculations should run **client-side** for:
+
 - ✅ Instant results (no network latency)
 - ✅ Lower Vercel compute costs (complex math runs user's CPU)
 - ✅ Privacy (financial inputs never leave user's device)
@@ -116,6 +122,7 @@ Unlike Codemata, Moni calculations should run **client-side** for:
 ### Timing
 
 Launch Moni **immediately after** Codemata Phase 10.4 (26 tools). This allows:
+
 - Leverage completed shared package infrastructure
 - Target high-value audience with financial intent
 - Validate client-side calculator architecture
@@ -127,75 +134,75 @@ Launch Moni **immediately after** Codemata Phase 10.4 (26 tools). This allows:
 
 ### 1. Budgeting & Expense Tracking (2 tools)
 
-| Tool Name                  | Traffic | Description                                    |
-| -------------------------- | ------- | ---------------------------------------------- |
-| **50/30/20 Budget Calculator** ⭐⭐ | VERY HIGH | Calculate budget based on after-tax income   |
-| Expense Tracker            | HIGH    | Track monthly expenses by category             |
+| Tool Name                           | Traffic   | Description                                |
+| ----------------------------------- | --------- | ------------------------------------------ |
+| **50/30/20 Budget Calculator** ⭐⭐ | VERY HIGH | Calculate budget based on after-tax income |
+| Expense Tracker                     | HIGH      | Track monthly expenses by category         |
 
 ### 2. Savings & Investing (8 tools) - **CORE CATEGORY**
 
-| Tool Name                          | Status | Traffic | Description                                    |
-| ---------------------------------- | ------ | ------- | ---------------------------------------------- |
-| **Simple Interest Calculator** | ✅ | HIGH | Calculate simple interest on investments (Phase 0 test tool) |
-| **Compound Interest Calculator** ⭐⭐⭐ | 📋 | EXTREME | Visualize growth with compound interest       |
-| Savings Goal Calculator            | 📋 | HIGH    | How much to save monthly to reach goal         |
-| Investment Return Calculator       | 📋 | HIGH    | Calculate ROI on investments                   |
-| Retirement Savings Calculator      | 📋 | HIGH    | How much to save for retirement                |
-| Emergency Fund Calculator          | 📋 | MEDIUM  | Calculate ideal emergency fund size            |
-| **Fire Calculator** ⭐              | 📋 | HIGH    | Financial Independence Retire Early calculator |
-| Dollar Cost Averaging Calculator   | 📋 | MEDIUM  | Show DCA benefits vs lump sum                  |
+| Tool Name                               | Status | Traffic | Description                                                  |
+| --------------------------------------- | ------ | ------- | ------------------------------------------------------------ |
+| **Simple Interest Calculator**          | ✅     | HIGH    | Calculate simple interest on investments (Phase 0 test tool) |
+| **Compound Interest Calculator** ⭐⭐⭐ | 📋     | EXTREME | Visualize growth with compound interest                      |
+| Savings Goal Calculator                 | 📋     | HIGH    | How much to save monthly to reach goal                       |
+| Investment Return Calculator            | 📋     | HIGH    | Calculate ROI on investments                                 |
+| Retirement Savings Calculator           | 📋     | HIGH    | How much to save for retirement                              |
+| Emergency Fund Calculator               | 📋     | MEDIUM  | Calculate ideal emergency fund size                          |
+| **Fire Calculator** ⭐                  | 📋     | HIGH    | Financial Independence Retire Early calculator               |
+| Dollar Cost Averaging Calculator        | 📋     | MEDIUM  | Show DCA benefits vs lump sum                                |
 
 ### 3. Debt Management (5 tools) - **HIGH INTENT CATEGORY**
 
-| Tool Name                          | Traffic  | Description                                    |
-| ---------------------------------- | -------- | ---------------------------------------------- |
-| **Debt Payoff Calculator** ⭐⭐⭐   | EXTREME  | Snowball/Avalanche payoff strategies          |
-| Credit Card Payoff Calculator      | VERY HIGH | Time to payoff with minimum vs extra payments |
-| **Loan Amortization Calculator** ⭐⭐ | VERY HIGH | Monthly breakdown of principal/interest      |
-| Loan Comparison Calculator         | HIGH     | Compare multiple loan offers side-by-side      |
-| Debt Consolidation Calculator      | MEDIUM   | Compare consolidation vs current payments      |
+| Tool Name                             | Traffic   | Description                                   |
+| ------------------------------------- | --------- | --------------------------------------------- |
+| **Debt Payoff Calculator** ⭐⭐⭐     | EXTREME   | Snowball/Avalanche payoff strategies          |
+| Credit Card Payoff Calculator         | VERY HIGH | Time to payoff with minimum vs extra payments |
+| **Loan Amortization Calculator** ⭐⭐ | VERY HIGH | Monthly breakdown of principal/interest       |
+| Loan Comparison Calculator            | HIGH      | Compare multiple loan offers side-by-side     |
+| Debt Consolidation Calculator         | MEDIUM    | Compare consolidation vs current payments     |
 
 ### 4. Real Estate & Mortgages (6 tools)
 
-| Tool Name                          | Traffic | Description                                    |
-| ---------------------------------- | ------- | ---------------------------------------------- |
-| **Mortgage Calculator** ⭐⭐⭐       | EXTREME | Monthly payment with PMI, taxes, insurance     |
-| **Rent vs Buy Calculator** ⭐⭐     | VERY HIGH | Compare renting vs buying over time          |
-| House Affordability Calculator     | HIGH    | Max house price based on income/debt           |
-| Mortgage Refinance Calculator      | HIGH    | Should you refinance? Break-even analysis      |
-| Extra Payment Calculator           | MEDIUM  | Time/interest saved by extra mortgage payments |
-| Cap Rate Calculator                | LOW     | Investment property cash-on-cash return        |
+| Tool Name                       | Traffic   | Description                                    |
+| ------------------------------- | --------- | ---------------------------------------------- |
+| **Mortgage Calculator** ⭐⭐⭐  | EXTREME   | Monthly payment with PMI, taxes, insurance     |
+| **Rent vs Buy Calculator** ⭐⭐ | VERY HIGH | Compare renting vs buying over time            |
+| House Affordability Calculator  | HIGH      | Max house price based on income/debt           |
+| Mortgage Refinance Calculator   | HIGH      | Should you refinance? Break-even analysis      |
+| Extra Payment Calculator        | MEDIUM    | Time/interest saved by extra mortgage payments |
+| Cap Rate Calculator             | LOW       | Investment property cash-on-cash return        |
 
 ### 5. Taxes (3 tools)
 
-| Tool Name                       | Traffic | Description                                    |
-| ------------------------------- | ------- | ---------------------------------------------- |
-| **Income Tax Calculator** ⭐     | HIGH    | Estimate federal + state tax owed              |
-| Self-Employment Tax Calculator  | MEDIUM  | Quarterly estimated taxes for freelancers      |
-| Tax Bracket Calculator          | MEDIUM  | Marginal vs effective tax rate                 |
+| Tool Name                      | Traffic | Description                               |
+| ------------------------------ | ------- | ----------------------------------------- |
+| **Income Tax Calculator** ⭐   | HIGH    | Estimate federal + state tax owed         |
+| Self-Employment Tax Calculator | MEDIUM  | Quarterly estimated taxes for freelancers |
+| Tax Bracket Calculator         | MEDIUM  | Marginal vs effective tax rate            |
 
 ### 6. Insurance (1 tool)
 
-| Tool Name                      | Description                                    |
-| ------------------------------ | ---------------------------------------------- |
-| Life Insurance Needs Calculator | How much life insurance do you need?          |
+| Tool Name                       | Description                          |
+| ------------------------------- | ------------------------------------ |
+| Life Insurance Needs Calculator | How much life insurance do you need? |
 
 ### 7. Lump Sum Decisions (3 tools)
 
-| Tool Name                          | Description                                    |
-| ---------------------------------- | ---------------------------------------------- |
-| Lottery/Inheritance Decision Calculator | Lump sum vs annuity comparison            |
-| College Savings (529) Calculator   | Save for college with tax-advantaged growth    |
-| Student Loan Payoff vs Invest Calculator | Should you pay off loans or invest?      |
+| Tool Name                                | Description                                 |
+| ---------------------------------------- | ------------------------------------------- |
+| Lottery/Inheritance Decision Calculator  | Lump sum vs annuity comparison              |
+| College Savings (529) Calculator         | Save for college with tax-advantaged growth |
+| Student Loan Payoff vs Invest Calculator | Should you pay off loans or invest?         |
 
 ### 8. Other Financial Tools (4 tools)
 
-| Tool Name                       | Description                                    |
-| ------------------------------- | ---------------------------------------------- |
-| Net Worth Calculator            | Assets - Liabilities = Net Worth               |
-| Inflation Calculator            | Future value adjusted for inflation            |
-| Hourly vs Salary Converter      | Annual salary ↔ hourly wage                    |
-| Tip Calculator                  | Calculate tip and split bills                  |
+| Tool Name                  | Description                         |
+| -------------------------- | ----------------------------------- |
+| Net Worth Calculator       | Assets - Liabilities = Net Worth    |
+| Inflation Calculator       | Future value adjusted for inflation |
+| Hourly vs Salary Converter | Annual salary ↔ hourly wage         |
+| Tip Calculator             | Calculate tip and split bills       |
 
 ---
 
@@ -510,6 +517,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 **Goal:** Set up empty Moni app with complete navigation/search architecture
 
 **Prerequisites:**
+
 - ✅ @repo/config package ready (TypeScript, Biome, Vitest configs)
 - ✅ @repo/ai package ready (AI content generation)
 - ✅ @repo/shared package ready (shared types/utils + formatCurrency/formatPercentage)
@@ -572,6 +580,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 **Deliverable:** Working Moni app with ONE calculator, complete navigation, financial disclaimers, deployed to production. Ready to add 10+ calculators in Phase 1. 🚀
 
 **Completed Extras (Beyond Spec):**
+
 - [x] Moved Button & Badge primitives to @repo/ui (shared across apps)
 - [x] Added formatCurrency() & formatPercentage() utilities to @repo/shared
 - [x] Fixed infinite loop bug in SimpleInterestCalculator (useMemo pattern)
@@ -582,6 +591,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 - [x] All tool pages refactored (CategoryBackLink before h1, removed CSS order tricks)
 
 **Why Phase 0?**
+
 - Validates entire architecture before building tools
 - Tests financial disclaimer integration globally
 - Proves AI content generation works for financial context
@@ -681,6 +691,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ### Accuracy & Testing
 
 **Unit Test Every Calculation:**
+
 ```typescript
 // __tests__/compound-interest.test.ts
 import { calculateCompoundInterest } from '../lib/calculations/compound-interest'
@@ -724,6 +735,7 @@ describe('Compound Interest Calculator', () => {
 ```
 
 **Validate Against Known Calculators:**
+
 - Test results match established calculators (Bankrate, NerdWallet, etc.)
 - Document expected rounding behavior
 - Edge case testing (0%, negative numbers, large values)
@@ -755,6 +767,7 @@ export function FinancialDisclaimer() {
 ### Chart & Visualization Libraries
 
 Moni needs more visualizations than Codemata/Convertly:
+
 - **recharts** (recommended): React charts built on D3
 - **shadcn/ui charts**: Built on Recharts, styled to match
 - Amortization tables (custom table component)
@@ -779,6 +792,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'r
 ### Input Validation
 
 Financial calculators need robust validation:
+
 - Minimum/maximum values (APR 0-100%, years 1-50, etc.)
 - Decimal precision (2 decimal places for currency)
 - Prevent negative values where inappropriate
@@ -1029,10 +1043,12 @@ Below is the comprehensive list of all planned Moni tools. Prioritize based on a
 **Architecture:** Client-side calculations for privacy and cost savings, extensive testing for financial accuracy, chart visualizations for engagement, legal disclaimers on all pages.
 
 **Development Ports:**
+
 - Dev server: `localhost:3002` ✅ Running
 - Production build: `localhost:3334` (for E2E/Lighthouse testing)
 
 **Completed Infrastructure:**
+
 - ✅ Category-driven tool registry (same pattern as Codemata)
 - ✅ Complete navigation (sidebar, mobile drawer, command menu ⌘K)
 - ✅ Shared packages (@repo/ai, @repo/shared, @repo/ui with Button/Badge)
@@ -1043,10 +1059,10 @@ Below is the comprehensive list of all planned Moni tools. Prioritize based on a
 - ✅ Responsive design (mobile-first, constrained inputs)
 
 **Next Steps:**
+
 1. Resolve open issues (logo colors, commit 150 files)
 2. Deploy to Vercel (moni.benmvp.com)
 3. Add testing infrastructure (Phase 0.5)
 4. Phase 1: Add 5-7 high-traffic calculators + GA4 tracking
 
 **Legal/Accuracy:** Every calculator includes disclaimers ("not financial advice"), tested against known calculators, reviewed for accuracy. This is **critical** - users make real financial decisions based on results.
-
