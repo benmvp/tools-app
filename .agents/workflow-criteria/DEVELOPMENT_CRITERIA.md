@@ -157,9 +157,11 @@ next work item          -> Status="Code Review" AND label:validated-development
                            AND -label:blocked AND -label:parked AND NOT stale-development
 ```
 
-`implementation-pending` is true when the latest run ID has no matching
-`development-ready` marker newer than its latest start/renewal, or an existing
-`development-validation-fail` marker is newer than that ready marker.
+`implementation-pending` is true when any of the following holds: the latest run
+ID has no matching `development-ready` marker newer than its latest
+start/renewal, an existing `development-validation-fail` marker is newer than that
+ready marker, or the latest run ID has a matching `development-ready` marker
+without a newer valid `development-released` marker (an unreleased handoff).
 `development-ready` is true only when its run ID matches the latest
 `development-started` marker and the ready marker is newer than the latest
 start, lease renewal, and validation-fail markers that exist. A
@@ -167,8 +169,9 @@ start, lease renewal, and validation-fail markers that exist. A
 and is newer than that run's latest start, renewal, and readiness markers.
 Compare issue-comment timestamps; a validation-fail marker is the issue
 comment, not the PR review comment. This lets producers resume interrupted
-work or perform requested rework, while preventing validation from accepting a
-completion posted by a superseded run.
+work, finish expired unreleased handoffs, or perform requested rework while
+still respecting `NOT active-development-lease` and preventing validation from
+accepting a completion posted by a superseded run.
 
 `active-development-lease` is true when the latest `development-started` or
 `development-lease-renewed` comment identifies a run that has no later
