@@ -126,6 +126,16 @@ test("preview builds when the last preview has a since-reverted app change", () 
 	assertSkips(preview("reverted", reverted));
 });
 
+test("preview builds when main already contains the last preview", () => {
+	git("checkout", "--quiet", "-b", "merged");
+	const previewed = commit("apps/demo/page.ts");
+	git("revert", "--no-edit", "HEAD");
+	git("branch", "--force", "main", "HEAD");
+	commit("README.md");
+
+	assertBuilds(preview("merged", previewed), /no changes/);
+});
+
 test("preview skips a Markdown-only branch rebased over app changes", () => {
 	git("checkout", "--quiet", "-b", "rebased");
 	const previewed = commit("README.md");

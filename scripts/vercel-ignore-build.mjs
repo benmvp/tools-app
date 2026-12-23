@@ -38,7 +38,7 @@ function fetchProductionBranch({ cwd, env, repoUrl }) {
 	return git(cwd, "rev-parse", "FETCH_HEAD");
 }
 
-/** Returns the `[from, to]` commits to compare, starting with this deployment. */
+/** Returns the `[from, to]` commits that must all differ only by Markdown. */
 function getComparisons({ cwd, env, repoUrl }) {
 	const previousSha = env.VERCEL_GIT_PREVIOUS_SHA;
 
@@ -74,27 +74,27 @@ function getChangedFiles(cwd, from, to) {
 
 function getBuildDecision({ cwd, env, repoUrl }) {
 	try {
-		const comparisons = getComparisons({ cwd, env, repoUrl }).map(
-			([from, to]) => ({ from, to, files: getChangedFiles(cwd, from, to) }),
-		);
+		const comparisons = getComparisons({ cwd, env, repoUrl });
 
-		for (const { from, to, files } of comparisons) {
+		for (const [from, to] of comparisons) {
+			const files = getChangedFiles(cwd, from, to);
 			const otherFile = files.find((file) => !file.endsWith(".md"));
+
 			if (otherFile) {
 				return {
 					skip: false,
 					reason: `${otherFile} changed between ${from} and ${to}`,
 				};
 			}
+			// Nothing to compare, such as a redeploy or a preview already in `main`.
+			if (files.length === 0) {
+				return { skip: false, reason: `no changes between ${from} and ${to}` };
+			}
 		}
 
-		const [{ from, files }] = comparisons;
-		if (files.length === 0) {
-			return { skip: false, reason: `no changes since ${from}` };
-		}
 		return {
 			skip: true,
-			reason: `only Markdown changed since ${from} (files: ${files.length})`,
+			reason: `only Markdown changed since ${comparisons[0][0]}`,
 		};
 	} catch (error) {
 		return { skip: false, reason: `could not compare: ${error.message}` };
