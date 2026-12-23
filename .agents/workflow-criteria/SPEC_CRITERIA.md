@@ -126,32 +126,37 @@ Rules:
 ### Consumer queries
 
 ```text
-spec producer         -> -label:blocked AND -label:parked AND (
+spec producer         -> -label:blocked AND -label:parked
+                         AND NOT spec-promotion-pending AND (
                            (Status="Ready for Planning" AND label:validated-refinement)
                            OR (Status=Planning AND label:agent-specced
                                AND -label:validated-spec AND rework-pending
                                AND NOT validation-transition-pending
                                AND rejectionCount<2))
-spec producer directed -> issue=N AND -label:blocked AND -label:parked AND (
+spec producer directed -> issue=N AND -label:blocked AND -label:parked
+                          AND NOT spec-promotion-pending AND (
                             (Status="Ready for Planning" AND label:validated-refinement)
                             OR (Status=Planning AND label:agent-specced
                                 AND -label:validated-spec AND rework-pending
                                 AND NOT validation-transition-pending))
 spec validation      -> -label:parked AND (
-                           validation-transition-pending
+                           validation-transition-pending OR spec-promotion-pending
                            OR (-label:blocked AND rejectionCount<2 AND (
                            (Status=Planning AND label:agent-specced
                             AND -label:validated-spec AND NOT rework-pending
                             AND NOT spec-question-pending
-                            AND NOT validation-transition-pending)
+                            AND NOT validation-transition-pending
+                            AND NOT spec-promotion-pending)
                            OR (Status="Ready for Development" AND stale-spec
                                AND NOT rework-pending AND NOT spec-question-pending
-                               AND NOT validation-transition-pending))))
+                               AND NOT validation-transition-pending
+                               AND NOT spec-promotion-pending))))
 spec validation directed -> issue=N AND -label:parked AND (
-                              validation-transition-pending
+                              validation-transition-pending OR spec-promotion-pending
                               OR (-label:blocked AND NOT rework-pending
                                   AND NOT spec-question-pending
                                   AND NOT validation-transition-pending
+                                  AND NOT spec-promotion-pending
                                   AND normal status/label eligibility
                                   AND (rejectionCount<2 OR directed-retry-approved)))
 next work item        -> Status="Ready for Development" AND label:validated-spec
@@ -168,7 +173,7 @@ form, or starts with the exact legacy standalone
 a comment containing both markers counts once. `latestRejection` is the newest
 such comment. Count and order issue comments only by `(created_at, comment ID)`.
 
-Failure, settlement, pass, and criteria-met blocked records are trusted only
+Failure, settlement, pass, criteria-met blocked, and promotion settlement records are trusted only
 when authored by the repository owner or an account explicitly approved by
 the owner to run spec validation. An owner-authored issue comment naming the
 account is sufficient approval for that issue. Verify the author against that
@@ -197,11 +202,50 @@ Recovery takes precedence and is allowed even if `blocked` has already been
 applied. Legacy failures without `pr` and `sha` are treated as settled for
 transition recovery.
 
+For a pass or criteria-met external blocker, the validator first posts a trusted
+issue verdict record before changing status or labels. In addition to the PR,
+evaluated SHA, and trigger IDs, it contains a second machine-readable marker:
+
+```text
+<!-- agent:spec-validation-promotion issue=N pr=P sha=SHA run=ID verdict=pass-or-blocked prior_status=STATUS prior_validated=yes-or-no prior_blocked=yes-or-no fail=ID-or-none question=ID-or-none -->
+```
+
+`run` is unique; `prior_status` is `Planning` or `ReadyForDevelopment`.
+The prior label fields record whether `validated-spec` and `blocked` were
+present. The record includes enough criteria and blocker detail to recreate
+the PR review if interrupted. A verdict carrying this marker is not yet a
+completed validation. Legacy verdicts without it retain their prior semantics.
+
+`spec-promotion-pending` is true while such a record lacks a matching trusted
+`<!-- agent:spec-validation-promotion-settled issue=N record=COMMENT_ID result=applied -->`
+or `result=cancelled` issue marker. Match the exact issue and verdict comment
+ID; a settlement for another record does not count. Recovery takes precedence
+over normal evaluation, including in directed runs, and may run while
+`blocked` or above the rejection threshold. It must not re-evaluate or publish
+a second verdict. If a retry finds an existing matching settlement, it does
+not post another; the first trusted matching settlement is final. While pending, `/spec` cannot claim the issue and downstream
+selection treats it as stale, regardless of its status or labels.
+
+For recovery, verify the record author, linked PR, and recorded PR revision as
+for failure recovery. If the live head still equals the recorded SHA, finish
+the recorded PR review and intended label and status updates idempotently,
+rechecking the head before each change and before settling. Post an `applied`
+settlement only after all updates are complete and the head still matches.
+If the head changed, do not promote: restore only status and gate-label changes
+made by this promotion to their recorded prior values, then post a `cancelled`
+settlement. Never remove provenance labels. If intervening human changes or
+incomplete evidence make ownership of a change uncertain, do not overwrite it
+or settle; stop for human review and leave the item in recovery. A new
+validation may be selected only after the cancellation is settled.
+
 Each trusted successful validation, including a criteria-met external blocker,
 closes the unresolved rejection and question triggers it evaluated. Record
 their comment IDs (or `none`) in the issue pass or criteria-met blocked comment
-along with the linked PR and evaluated full SHA. A trigger newer than that
-record is unresolved. A legacy trusted pass without trigger IDs closes only
+along with the linked PR and evaluated full SHA. A verdict with a promotion marker
+closes triggers only after its matching `applied` settlement; a cancelled or
+pending verdict does not and is excluded from accepted-verdict staleness checks.
+A trigger newer than an accepted record is unresolved.
+A legacy trusted pass without trigger IDs closes only
 earlier triggers covered by a handoff that was valid at the time of that pass;
 if this cannot be established, stop for human review rather than silently
 reopening it in `Ready for Development`.
@@ -245,17 +289,19 @@ threshold still requires directed validation.
 
 Every machine-authored comment starts with an HTML marker so other skills can locate it without parsing prose.
 
-| Marker | Author | Meaning |
-| --- | --- | --- |
-| `<!-- agent:spec-pr issue=N -->` | `spec` | Draft PR metadata and link back to the issue |
-| `<!-- agent:spec-created pr=N -->` | `spec` | Official issue comment linking draft PR and spec artifact |
-| `<!-- agent:spec-open-question -->` | `spec` | Human answer needed to resolve scope uncertainty |
-| `<!-- agent:spec-ready issue=N pr=P sha=SHA fail=ID question=ID -->` | `spec` | A failed or question-blocked spec has been reworked and is ready for validation again |
-| `<!-- agent:spec-validation-pass -->` | `spec-validation` | Spec passed and item is ready for `Ready for Development` |
-| `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->` | `spec-validation` | Spec failed; `N` is the 1-based rejection count and `sha` is the evaluated PR head |
-| `<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->` | `spec-validation` | The recorded failure's PR review and project-state transition are complete |
-| `<!-- agent:spec-validation-blocked -->` | `spec-validation` | External blocker found; item promoted or held while waiting |
-| `<!-- agent:spec-validation-circuit-breaker -->` | `spec-validation` | Rejection threshold reached; human input is required before rework continues |
+| Marker                                                                                           | Author            | Meaning                                                                               |
+| ------------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------- |
+| `<!-- agent:spec-pr issue=N -->`                                                                 | `spec`            | Draft PR metadata and link back to the issue                                          |
+| `<!-- agent:spec-created pr=N -->`                                                               | `spec`            | Official issue comment linking draft PR and spec artifact                             |
+| `<!-- agent:spec-open-question -->`                                                              | `spec`            | Human answer needed to resolve scope uncertainty                                      |
+| `<!-- agent:spec-ready issue=N pr=P sha=SHA fail=ID question=ID -->`                             | `spec`            | A failed or question-blocked spec has been reworked and is ready for validation again |
+| `<!-- agent:spec-validation-pass -->`                                                            | `spec-validation` | Spec passed and item is ready for `Ready for Development`                             |
+| `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->`                                       | `spec-validation` | Spec failed; `N` is the 1-based rejection count and `sha` is the evaluated PR head    |
+| `<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->`                       | `spec-validation` | The recorded failure's PR review and project-state transition are complete            |
+| `<!-- agent:spec-validation-blocked -->`                                                         | `spec-validation` | External blocker found; item promoted or held while waiting                           |
+| `<!-- agent:spec-validation-promotion issue=N ... -->`                                           | `spec-validation` | Machine-readable promotion identity, outcome, and prior gate state                    |
+| `<!-- agent:spec-validation-promotion-settled issue=N record=ID result=applied-or-cancelled -->` | `spec-validation` | Recorded pass or blocked promotion completed or was rolled back                       |
+| `<!-- agent:spec-validation-circuit-breaker -->`                                                 | `spec-validation` | Rejection threshold reached; human input is required before rework continues          |
 
 Never match on comment prose.
 
@@ -281,15 +327,22 @@ A `validated-spec` label goes stale when the underlying spec or issue context ch
 
 A validated item is stale when any of the following is true:
 
+- A `spec-promotion-pending` record exists.
+- The latest accepted verdict is a criteria-met blocked verdict and `blocked`
+  is absent. A fresh pass is required after blocker clearance, even when the
+  person clearing it also authored the blocked verdict.
 - `issue.lastEditedAt` is newer than the latest trusted pass or criteria-met blocked comment.
 - Any comment not authored by the validator is newer than that comment.
 - The linked PR's current head differs from the full SHA recorded by the latest
   trusted pass or criteria-met blocked comment. A legacy record without a SHA is
   stale unless its evaluated SHA can be verified from its corresponding PR review.
 
-The validator evaluates the spec at a captured full PR head SHA, rechecks the
-live head before publishing a verdict and again before adding the gate label
-or changing status, and stops without promotion if it changed. Record the SHA
+The validator evaluates the spec at a captured full PR head SHA and rechecks
+the live head before publishing a verdict. If it changed, stop without
+publishing it. For a pass or blocked verdict, also recheck before each gate
+label or status change; if the head changed after recording the verdict, cancel
+through promotion recovery rather than leaving a partial promotion. A recorded
+failure instead follows the failure recovery procedure above. Record the SHA
 and trigger IDs in the issue pass or criteria-met blocked record; downstream
 selection must check `stale-spec` against the live head. These checks detect
 later pushes but are not an atomic lock against human changes.

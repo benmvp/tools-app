@@ -54,7 +54,7 @@ Resolve project and field IDs dynamically with `gh` each run:
 
 ## Selection
 
-Process one `benmvp/tools-app` item that has neither `blocked` nor `parked` and is one of:
+Process one `benmvp/tools-app` item that has neither `blocked` nor `parked`, has no `spec-promotion-pending` transition, and is one of:
 
 - **New spec:** `Status="Ready for Planning"` and `validated-refinement` is present.
 - **Rework:** `Status="Planning"`, `agent-specced` is present, `validated-spec` is absent, `rework-pending` is true, and no validation failure transition is pending. This includes answered human questions raised by `spec`. Skip items at the rejection threshold in sweep mode; a human may explicitly invoke `/spec <issue-number>` after clearing `blocked`. See `SPEC_CRITERIA.md` for these terms.

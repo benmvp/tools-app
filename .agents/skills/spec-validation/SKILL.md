@@ -55,15 +55,15 @@ Resolve IDs dynamically with `gh` each run:
 
 In sweep mode, process an item when either is true:
 
-- A recorded `validation-transition-pending` failure needs idempotent recovery. This recovery only completes the already-recorded PR review, status, label, and settled-marker updates; it never re-evaluates the spec and takes precedence over `blocked`.
-- `Status=Planning`, it has `agent-specced` and no `validated-spec`, and `rework-pending`, `spec-question-pending`, and `validation-transition-pending` are all false; the rejection threshold has not been reached.
+- A recorded `validation-transition-pending` failure or `spec-promotion-pending` pass/blocker needs idempotent recovery as defined in `SPEC_CRITERIA.md`. Recovery takes precedence over `blocked` and the rejection threshold.
+- `Status=Planning`, it has `agent-specced` and no `validated-spec`, and `rework-pending`, `spec-question-pending`, `validation-transition-pending`, and `spec-promotion-pending` are all false; the rejection threshold has not been reached.
 - `Status="Ready for Development"`, it is `stale-spec` according to `SPEC_CRITERIA.md`, no rework, question, or transition is pending, and the rejection threshold has not been reached.
 
 Never evaluate a `rework-pending` or `spec-question-pending` item, even when asked for it by number. Report it as awaiting `/spec` rework. A directed run may recover a pending transition even while blocked; a fresh evaluation may bypass the rejection threshold only under the `directed-retry-approved` rules in `SPEC_CRITERIA.md`.
 
 This skill must work from issue-backed project items only. It does not infer work from PRs or branch names. Always skip non-issue or draft items and note them as skipped.
 
-Always skip items labeled `parked` and note them as skipped. The recorded-failure recovery path is the sole exception to the `blocked` exclusion: it may run while blocked to finish that already-recorded transition, but may not evaluate or publish a new outcome.
+Always skip items labeled `parked` and note them as skipped. Recorded-transition recovery is the sole exception to the `blocked` exclusion: it may run while blocked to finish or cancel an already-recorded transition, but may not evaluate or publish a new verdict.
 
 Exclude `blocked` items from normal sweep selection. A human may clear the label after resolving an external dependency; the validator then re-evaluates the item before it proceeds.
 
@@ -71,11 +71,11 @@ Exclude `blocked` items from normal sweep selection. A human may clear the label
 
 1. Read `.agents/workflow-criteria/SPEC_CRITERIA.md`.
 2. Discover project and field IDs.
-3. Find the selected item. If it has `validation-transition-pending`, do not read/evaluate the spec again. Verify the failure and any settlement record are trusted, the recorded PR is linked to the issue, and the recorded SHA belongs to that PR as required by `SPEC_CRITERIA.md`. If verification fails, stop for human review. Otherwise read the recorded failure payload, check whether the matching PR fail review already exists at the recorded SHA (post it only if missing), idempotently apply its planned status and label updates, then post the matching settled marker. Return a recovery summary.
+3. Find the selected item. If it has `validation-transition-pending` or `spec-promotion-pending`, do not evaluate the spec again. Verify record trust, issue-to-PR linkage, and revision as required by `SPEC_CRITERIA.md`. Recover the recorded transition idempotently, or cancel and restore its prior gate state when a promotion's head changed. If verification or safe restoration fails, stop for human review. Return a recovery summary.
 4. Gather issue context, PR context, and comment history.
 5. Capture the full linked PR head SHA and read the spec file at that exact revision. For unresolved rework, verify the latest `spec-ready` marker identifies the current issue, linked PR, captured SHA, and latest unresolved rejection/question IDs; verify its author has repository `write`, `maintain`, or `admin` permission (or is the repository owner). If it cites a rejection, verify the head is a different descendant of the evaluated failure revision; question-only rework has no ancestry check. When it cites a question, verify a later answer from the repository owner or an authorized maintainer exists before the handoff.
 6. Evaluate every criterion and record the verdict.
-7. Decide among pass, fail, or external blocker. Recheck that the live PR head still equals the evaluated SHA before publishing the verdict and again before adding the gate label or changing status. If it changed, stop without promotion and reselect on a later run.
+7. Decide among pass, fail, or external blocker. Recheck that the live PR head still equals the evaluated SHA before publishing the verdict; if it changed, stop without publishing. For a pass or blocked verdict, also recheck before each gate label or status change; if it changed after recording the verdict, cancel through promotion recovery. A recorded failure instead follows failure recovery.
 8. Return a compact summary.
 
 ## Outcome paths
@@ -84,22 +84,27 @@ Exclude `blocked` items from normal sweep selection. A human may clear the label
 
 When all criteria pass:
 
-1. Post the pass review comment on the draft PR using the template in `VALIDATION_REPORT_TEMPLATE.md`.
-2. Post a confirmation comment on the issue:
+1. Post a trusted issue verdict before changing labels or status. Include a unique promotion ID, the prior status and gate-label state, and the details required by the promotion recovery rules in `SPEC_CRITERIA.md`:
 
    ```markdown
    <!-- agent:spec-validation-pass -->
+   <!-- agent:spec-validation-promotion issue=N pr=P sha=SHA run=ID verdict=pass prior_status=STATUS prior_validated=yes-or-no prior_blocked=yes-or-no fail=ID-or-none question=ID-or-none -->
    ## Spec validated
 
    - **Draft PR:** #<pr-number>
    - **Evaluated SHA:** `<full-head-sha>`
    - **Closed rejection:** <issue-comment-id-or-none>
    - **Closed question:** <issue-comment-id-or-none>
+   - **Promotion:** <unique-id>
+   - **Prior status:** <status>
+   - **Prior validated-spec:** <present-or-absent>
+   - **Prior blocked:** <present-or-absent>
    - **Verdict:** Pass
-   - **Status:** Promoted to `Ready for Development`
+   - **Status:** Promotion pending settlement.
    ```
-3. Add `validated-spec` and `agent-validated-spec` to the issue.
-4. Set `Status` to `Ready for Development`.
+2. Post the pass review comment on the draft PR using `VALIDATION_REPORT_TEMPLATE.md`.
+3. Add `validated-spec` and `agent-validated-spec` to the issue and set `Status` to `Ready for Development`, checking the PR head before each update.
+4. Verify the head again, then post the matching `spec-validation-promotion-settled` marker with `result=applied`. If interrupted or the head changes, use promotion recovery instead.
 5. Keep `Priority` unchanged.
 
 ### Fail
@@ -132,10 +137,9 @@ The failure path above also applies the circuit breaker. Its single issue commen
 
 Criteria are met but a dependency on a human or external system remains unresolved:
 
-1. Post `<!-- agent:spec-validation-blocked -->` on the PR and the issue. The trusted issue record states that all criteria were met and includes the linked PR, evaluated full SHA, and closed rejection and question IDs (or `none`), just like a pass.
-2. Add `validated-spec` and `agent-validated-spec`.
-3. Apply `blocked`.
-4. Set `Status` to `Ready for Development`.
+1. Post a trusted `<!-- agent:spec-validation-blocked -->` issue verdict before changing labels or status. State that all criteria were met, include the blocker detail and the same PR, SHA, trigger IDs, unique promotion ID, and prior gate state required for a pass.
+2. Post the blocked review on the PR, add `validated-spec` and `agent-validated-spec`, apply `blocked`, and set `Status` to `Ready for Development`. Check the PR head before each gate change.
+3. Verify the head again and post the matching `spec-validation-promotion-settled` marker with `result=applied`. If interrupted or the head changes, use promotion recovery instead.
 
 When the blocker is later resolved, either a human clears `blocked` after completing the external action or the validator clears it after re-checking the dependency. The validator then re-runs the evaluation and either continues the normal promotion flow or leaves the item in `Planning` if the spec no longer passes. A scope question raised while the spec is in `Planning` is different: after the human answers and clears `blocked`, route the issue through `/spec` first. Validation resumes only after the updated spec is pushed and a valid `spec-ready` handoff is posted.
 

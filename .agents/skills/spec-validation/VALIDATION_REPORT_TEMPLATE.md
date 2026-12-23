@@ -10,6 +10,10 @@ the same revision from being selected again and allows a retry to finish an
 interrupted transition. Post this report on the PR, apply status and label
 updates, then post the matching `spec-validation-fail-settled` issue marker.
 
+For a pass or criteria-met blocker, first record the issue verdict and prior
+gate state as specified in `SPEC_CRITERIA.md`. It is not accepted until the
+matching promotion settlement is posted after the review and gate updates.
+
 ## Decision
 
 - **Status:** Pass / Fail / Blocked
