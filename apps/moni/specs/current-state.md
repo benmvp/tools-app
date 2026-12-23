@@ -1,6 +1,6 @@
 # Moni Current State
 
-Last Updated: 2026-08-29
+Last Updated: 2026-12-22
 
 ## Purpose
 
@@ -37,7 +37,7 @@ Moni is the financial calculators app in Tools App. It currently includes a Phas
 ## Testing and Quality Reality
 
 - Moni-specific unit tests exist for calculator math, tool-data behavior, and search index behavior.
-- E2E test suites exist for navigation, SEO, command menu, mobile, and accessibility workflows.
+- E2E test suites cover navigation, SEO, command menu, and accessibility workflows in desktop Firefox; no mobile Playwright project is configured ([configuration](../playwright.config.ts)).
 
 ## Known Drift and Gaps
 

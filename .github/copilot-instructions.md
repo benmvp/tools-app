@@ -162,7 +162,7 @@ it("formats with 2-space indentation", async () => {
 
 **Test Stack:**
 - Unit tests: Vitest (Server Actions & utilities)
-- E2E tests: Playwright (desktop + mobile)
+- E2E tests: Playwright (desktop Firefox)
 - Accessibility: @axe-core/playwright (WCAG 2.0/2.1 Level AA)
 - Performance: Lighthouse CI
 

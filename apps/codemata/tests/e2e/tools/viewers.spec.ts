@@ -72,12 +72,7 @@ test.describe("Viewer Tools - Integration", () => {
 		await expect(sizeIndicator).toContainText("KB / 50KB");
 	});
 
-	test("should prevent preview for empty input", async ({ page }, testInfo) => {
-		test.skip(
-			Boolean(testInfo.project.use?.isMobile),
-			"CodeMirror input clearing is flaky in mobile emulation for this scenario",
-		);
-
+	test("should prevent preview for empty input", async ({ page }) => {
 		await page.goto(REPRESENTATIVE_TOOL.url);
 
 		// Clear any default input using .fill("") which works for CodeMirror contenteditable
@@ -99,7 +94,6 @@ test.describe("Viewer Tools - Integration", () => {
 
 		// Should show error message in preview panel
 		// The component auto-triggers handlePreview() on tab change, which sets error state
-		// Using longer timeout for async state updates on mobile devices
 		const errorMessage = page.getByText(
 			/please enter some markdown to preview/i,
 		);
