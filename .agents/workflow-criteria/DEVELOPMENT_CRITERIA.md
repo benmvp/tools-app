@@ -149,7 +149,8 @@ Rules:
 
 ```text
 development            -> -label:blocked AND -label:parked AND (
-                           (Status="Ready for Development" AND label:validated-spec)
+                           (Status="Ready for Development" AND label:validated-spec
+                            AND NOT stale-spec)
                            OR (Status="In Development" AND implementation-pending
                                AND rejectionCount<2 AND NOT active-development-lease))
 development-validation -> -label:parked AND -label:blocked

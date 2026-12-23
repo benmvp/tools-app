@@ -92,15 +92,20 @@ item before it proceeds.
 5. Verify the local working tree is clean (`git status --porcelain` is empty;
    abort without modifying files if dirty), record the current branch, fetch
    the PR branch, and check out the evaluated commit with
-   `git checkout --detach <head-sha>`. If the PR modifies `pnpm-lock.yaml`, run
-   `pnpm install --frozen-lockfile`.
+   `git checkout --detach <head-sha>`. If `pnpm-lock.yaml` differs from the
+   previously installed checkout, run `pnpm install --frozen-lockfile`.
 6. Against that exact checkout, read the spec file, the PR diff, docs, and
    tests, and evaluate them against each other and the repo. Verify repo health
    without mutating files (`pnpm lint` and `pnpm type-check`; never
    `pnpm format`).
 7. Evaluate every criterion and record the verdict.
-8. Decide among pass, fail, or external blocker.
-9. Restore the original branch and return a compact summary.
+8. Recheck the remote PR head SHA against the SHA evaluated in step 4 before
+   publishing any outcome (pass, fail, circuit breaker, or external blocker).
+   If the head SHA changed while validation was running, do not publish an
+   outcome; re-evaluate against the new head SHA instead.
+9. Decide among pass, fail, or external blocker and publish the outcome.
+10. Restore the original branch (re-running `pnpm install --frozen-lockfile` if
+    dependencies were changed during the run) and return a compact summary.
 
 ## Outcome paths
 
@@ -108,12 +113,9 @@ item before it proceeds.
 
 When all criteria pass:
 
-1. Recheck the remote PR head SHA against the SHA evaluated in step 4. If the
-   head SHA changed while validation was running, do not promote; re-evaluate
-   against the new head SHA instead.
-2. Post the pass review comment on the PR using the template in
+1. Post the pass review comment on the PR using the template in
    `VALIDATION_REPORT_TEMPLATE.md`.
-3. Post a confirmation comment on the issue recording the evaluated head SHA:
+2. Post a confirmation comment on the issue recording the evaluated head SHA:
    ```markdown
    <!-- agent:development-validation-pass sha=<head-sha> -->
    ## Implementation validated
@@ -123,10 +125,10 @@ When all criteria pass:
    - **Verdict:** Pass
    - **Status:** Promoted to `Code Review`
    ```
-4. Add `validated-development` and `agent-validated-development` to the issue.
-5. Set `Status` to `Code Review`.
-6. Keep `Priority` unchanged.
-7. Confirm the spec file is still present and current; do not delete it.
+3. Add `validated-development` and `agent-validated-development` to the issue.
+4. Set `Status` to `Code Review`.
+5. Keep `Priority` unchanged.
+6. Confirm the spec file is still present and current; do not delete it.
 
 ### Fail
 
