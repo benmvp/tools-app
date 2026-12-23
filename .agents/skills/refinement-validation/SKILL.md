@@ -247,14 +247,14 @@ All output goes into comments. Never edit the issue body.
 Read issue with labels and comments:
 
 ```sh
-GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh issue view <issue-number> \
+gh issue view <issue-number> \
   --repo benmvp/tools-app --json number,title,body,labels,comments,createdAt
 ```
 
 Read `lastEditedAt` (not available via `gh issue view`):
 
 ```sh
-GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh api graphql -f query='
+gh api graphql -f query='
   query($number: Int!) {
     repository(owner: "benmvp", name: "tools-app") {
       issue(number: $number) { createdAt lastEditedAt }
@@ -265,7 +265,7 @@ GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh api graphql -f query='
 Post a validation comment:
 
 ```sh
-GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh issue comment <issue-number> \
+gh issue comment <issue-number> \
   --repo benmvp/tools-app --body-file <path>
 ```
 

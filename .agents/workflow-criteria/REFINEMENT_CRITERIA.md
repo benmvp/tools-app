@@ -294,7 +294,7 @@ Retrieve `lastEditedAt` via GraphQL; the REST-backed `gh issue view` does not
 expose it:
 
 ```sh
-GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh api graphql -f query='
+gh api graphql -f query='
   query($number: Int!) {
     repository(owner: "benmvp", name: "tools-app") {
       issue(number: $number) { createdAt lastEditedAt }
