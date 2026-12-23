@@ -90,6 +90,7 @@ The issue remains the canonical tracker. The PR is the review artifact for the s
 7. Create the draft PR with matching type prefix (e.g., `chore: ...` for `chore/` branch, `feat: ...` for `feat/` branch) and link the spec file in the PR body.
 8. Add labels matching the issue's type and area to the draft PR.
 9. Post an issue comment notifying that the draft PR was created:
+
    ```markdown
    <!-- agent:spec-created pr=<pr-number> -->
    ## Spec created & draft PR opened
@@ -138,6 +139,7 @@ The spec must include:
 - PR title prefix must match the branch type (e.g., `chore: remove iphone 13 e2e tests` for `chore/44-remove-iphone-13-e2e-tests`).
 - Apply relevant type and area labels from the issue to the PR.
 - PR body structure for Planning stage:
+
   ```markdown
   <!-- agent:spec-pr issue=<number> -->
 
@@ -155,6 +157,7 @@ The spec must include:
 - Do not use closing keywords such as `Closes #<number>` while the issue is still in `Planning`.
 
 ### PR Lifecycle across stages:
+
 1. **Planning Stage (`/spec`):** PR is draft, containing only the spec file in `.agents/plans/` and referencing the issue with `Refs #<number>`.
 2. **Development Stage:** The developer or implementation skill writes code, adds unit/integration tests, removes draft status, updates the PR title and description with the full implementation details, and uses `Closes #<number>` / `Fixes #<number>`.
 3. **Pre-Merge Cleanup:** The spec file's deletion timing and ownership are defined in `.agents/workflow-criteria/DEVELOPMENT_CRITERIA.md#ephemeral-spec-lifecycle`, not here — it is not deleted during `/spec` or by this skill.

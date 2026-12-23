@@ -83,6 +83,7 @@ When all criteria pass:
 
 1. Post the pass review comment on the draft PR using the template in `VALIDATION_REPORT_TEMPLATE.md`.
 2. Post a confirmation comment on the issue:
+
    ```markdown
    <!-- agent:spec-validation-pass -->
    ## Spec validated
@@ -102,6 +103,7 @@ Any criterion unmet below the threshold:
 1. Post a fail review comment on the draft PR starting with `<!-- agent:spec-validation-fail round=N -->`.
 2. Name every failed criterion and what would resolve it.
 3. Post a brief note on the issue:
+
    ```markdown
    <!-- agent:spec-validation-fail round=N -->
    ## Spec validation failed (Round N)
