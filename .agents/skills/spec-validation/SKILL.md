@@ -15,7 +15,7 @@ This skill owns the `Planning` -> `Ready for Development` transition. Nothing el
 
 - After `/spec` has written a draft spec and opened a reviewable PR.
 - On a specific issue in `Planning` that needs validation.
-- When a spec is being reworked after failed validation.
+- After `/spec` has reworked a spec that failed validation.
 
 ## Mandate: validation only
 
@@ -55,8 +55,10 @@ Resolve IDs dynamically with `gh` each run:
 
 In sweep mode, process an item when either is true:
 
-- `Status=Planning` and it has `agent-specced` and no `validated-spec`
+- `Status=Planning`, it has `agent-specced` and no `validated-spec`, `rework-pending` is false, and the rejection threshold has not been reached
 - `Status="Ready for Development"` and it is `stale-spec` according to the staleness rules in `SPEC_CRITERIA.md`
+
+Never evaluate a `rework-pending` item, even when asked for it by number. Report it as awaiting `/spec` rework.
 
 This skill must work from issue-backed project items only. It does not infer work from PRs or branch names. Always skip non-issue or draft items and note them as skipped.
 
@@ -102,7 +104,9 @@ Any criterion unmet below the threshold:
 
 1. Post a fail review comment on the draft PR starting with `<!-- agent:spec-validation-fail round=N -->`.
 2. Name every failed criterion and what would resolve it.
-3. Post a brief note on the issue:
+3. Set `Status` to `Planning`. This is a no-op for initial validation and returns a stale item from `Ready for Development` to the rework column.
+4. Remove `validated-spec` if present.
+5. Post a brief note on the issue after the project state updates:
 
    ```markdown
    <!-- agent:spec-validation-fail round=N -->
@@ -110,20 +114,20 @@ Any criterion unmet below the threshold:
 
    - **Draft PR:** #<pr-number>
    - **Verdict:** Fail
-   - **Status:** Remains in `Planning` for rework. See PR review comments for details.
+   - **Status:** In `Planning` for rework. See PR review comments for details.
    ```
-4. Leave the item in `Planning`.
-5. Remove `validated-spec` if present.
 6. Never remove provenance labels.
 
 ### Circuit breaker
 
-If this would be the second rejection:
+If this would be the second or later rejection:
 
 1. Post the fail review comment on the draft PR noting the circuit breaker tripped.
-2. Post an escalation comment on the issue with `<!-- agent:spec-validation-circuit-breaker -->`.
-3. Apply `blocked`.
-4. Leave the item in `Planning` and escalate for human input.
+2. Remove `validated-spec` if present.
+3. Set `Status` to `Planning`.
+4. Apply `blocked`.
+5. Post one issue comment beginning with `<!-- agent:spec-validation-fail round=N -->` and also containing `<!-- agent:spec-validation-circuit-breaker -->`, so the rejection is counted and the escalation remains identifiable.
+6. Escalate for human input.
 
 Only comments whose marker begins with `<!-- agent:spec-validation-fail` count toward the circuit breaker. Ordinary PR review comments or non-machine review feedback do not.
 

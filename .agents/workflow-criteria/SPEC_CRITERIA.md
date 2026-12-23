@@ -113,28 +113,39 @@ Rules:
 ### Consumer queries
 
 ```text
-spec producer         -> Status="Ready for Planning" AND label:validated-refinement
-                         AND -label:blocked AND -label:parked
+spec producer         -> -label:blocked AND -label:parked AND (
+                           (Status="Ready for Planning" AND label:validated-refinement)
+                           OR (Status=Planning AND label:agent-specced
+                               AND -label:validated-spec AND rework-pending
+                               AND rejectionCount<2))
 spec validation      -> -label:parked AND -label:blocked AND (
                            (Status=Planning AND label:agent-specced
-                            AND -label:validated-spec)
+                            AND -label:validated-spec AND NOT rework-pending
+                            AND rejectionCount<2)
                            OR (Status="Ready for Development" AND stale-spec))
 next work item        -> Status="Ready for Development" AND label:validated-spec
                          AND -label:blocked AND -label:parked
 ```
 
+`rework-pending` is true when the issue has a comment whose marker begins with
+`<!-- agent:spec-validation-fail` and no `<!-- agent:spec-ready` comment newer
+than the latest one. `rejectionCount` is the number of those failure comments.
+Both count issue comments only, not PR reviews. Compare comments by
+`(created_at, comment ID)`, as in `DEVELOPMENT_CRITERIA.md`.
+
 ## Comment markers
 
 Every machine-authored comment starts with an HTML marker so other skills can locate it without parsing prose.
 
-| Marker                                           | Author            | Meaning                                                                      |
-| ------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------- |
-| `<!-- agent:spec-pr issue=N -->`                 | `spec`            | Draft PR metadata and link back to the issue                                 |
-| `<!-- agent:spec-created pr=N -->`               | `spec`            | Official issue comment linking draft PR and spec artifact                    |
-| `<!-- agent:spec-open-question -->`              | `spec`            | Human answer needed to resolve scope uncertainty                             |
-| `<!-- agent:spec-validation-pass -->`            | `spec-validation` | Spec passed and item is ready for `Ready for Development`                    |
-| `<!-- agent:spec-validation-fail round=N -->`    | `spec-validation` | Spec failed; `N` is the 1-based rejection count                              |
-| `<!-- agent:spec-validation-blocked -->`         | `spec-validation` | External blocker found; item promoted or held while waiting                  |
+| Marker | Author | Meaning |
+| --- | --- | --- |
+| `<!-- agent:spec-pr issue=N -->` | `spec` | Draft PR metadata and link back to the issue |
+| `<!-- agent:spec-created pr=N -->` | `spec` | Official issue comment linking draft PR and spec artifact |
+| `<!-- agent:spec-open-question -->` | `spec` | Human answer needed to resolve scope uncertainty |
+| `<!-- agent:spec-ready issue=N -->` | `spec` | A failed spec has been reworked and is ready for validation again |
+| `<!-- agent:spec-validation-pass -->` | `spec-validation` | Spec passed and item is ready for `Ready for Development` |
+| `<!-- agent:spec-validation-fail round=N -->` | `spec-validation` | Spec failed; `N` is the 1-based rejection count |
+| `<!-- agent:spec-validation-blocked -->` | `spec-validation` | External blocker found; item promoted or held while waiting |
 | `<!-- agent:spec-validation-circuit-breaker -->` | `spec-validation` | Rejection threshold reached; human input is required before rework continues |
 
 Never match on comment prose.
@@ -169,10 +180,11 @@ A validated item is stale when either is true:
 
 To guarantee the spec/reject cycle terminates:
 
-1. `spec` must read the latest issue comment whose marker begins with `<!-- agent:spec-validation-fail` and explicitly address every cited gap.
-2. `spec-validation` counts rejections by prefix. Only comments whose marker begins with `<!-- agent:spec-validation-fail` count toward the breaker. Routine review comments or non-machine comments do not count.
-3. On the second rejection it stops rejecting and applies `blocked`, leaving the item in `Planning` and escalating for human input.
-4. Once the count reaches 2, both stages skip the item entirely in sweep mode, via `-label:blocked` and the rejection threshold.
+1. `spec` must read the latest issue comment whose marker begins with `<!-- agent:spec-validation-fail` and explicitly address every cited gap on the same branch and PR.
+2. `spec` posts `<!-- agent:spec-ready issue=N -->` only after every cited gap is addressed and pushed. `spec-validation` never evaluates a `rework-pending` item, whether sweeping or asked for it by number. A human who reworks a spec by hand posts the same marker.
+3. `spec-validation` counts rejections by prefix. Only comments whose marker begins with `<!-- agent:spec-validation-fail` count toward the breaker. Routine review comments or non-machine comments do not count.
+4. On the second rejection it applies `blocked`, leaving the item in `Planning` and escalating for human input. The issue comment begins with `<!-- agent:spec-validation-fail round=2 -->` and also contains `<!-- agent:spec-validation-circuit-breaker -->`, so the rejection is counted.
+5. Once the count reaches 2, both stages skip the item in sweep mode, via `-label:blocked` and the rejection threshold. After a human clears `blocked`, they may direct either skill at the issue by number.
 
 ## Comment formatting rules
 
