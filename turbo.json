@@ -18,9 +18,23 @@
 			"cache": false,
 			"persistent": true
 		},
-		"lint": {},
-		"format": {},
-		"format:check": {},
+		"lint": {
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/biome.json",
+				"$TURBO_ROOT$/packages/config/biome/**"
+			]
+		},
+		"format": {
+			"cache": false
+		},
+		"format:check": {
+			"inputs": [
+				"$TURBO_DEFAULT$",
+				"$TURBO_ROOT$/biome.json",
+				"$TURBO_ROOT$/packages/config/biome/**"
+			]
+		},
 		"test": {},
 		"type-check": {}
 	}
