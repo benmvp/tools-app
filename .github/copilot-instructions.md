@@ -416,6 +416,7 @@ This project follows **"You Aren't Gonna Need It"** - extract shared packages **
 
 - Push to `main` → Auto-deploy to Vercel production
 - Preview deployments for all PRs
+- Markdown-only changes skip Vercel via `scripts/vercel-ignore-build.mjs`; CI still runs
 - Production env vars in Vercel dashboard
 
 ## References

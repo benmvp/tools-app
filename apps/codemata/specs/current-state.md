@@ -1,6 +1,6 @@
 # Codemata Current State
 
-Last Updated: 2026-08-29
+Last Updated: 2026-12-22
 
 ## Purpose
 
@@ -37,6 +37,7 @@ Codemata is the live developer-tools app in Tools App. It provides browser-acces
 - AI content generation is environment-aware and can be disabled in local development.
 - Tool pages are generated from registry data and category slugs.
 - Category display ordering is driven by explicit order metadata in the tool registry.
+- Vercel skips preview and production deployments when only `.md` files changed.
 
 ## Testing and Quality Reality
 
@@ -62,3 +63,5 @@ Codemata is the live developer-tools app in Tools App. It provides browser-acces
 - [../lib/ai/generate.ts](../lib/ai/generate.ts)
 - [../**tests**/tools-data.test.ts](../__tests__/tools-data.test.ts)
 - [../README.md](../README.md)
+- [../vercel.json](../vercel.json)
+- [../../../scripts/vercel-ignore-build.mjs](../../../scripts/vercel-ignore-build.mjs)
