@@ -11,7 +11,6 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Test Coverage:
  * - Navigation (sidebar, command menu, category pages)
- * - Mobile responsive behavior
  * - Accessibility compliance (separate a11y tests)
  * - SEO metadata validation
  */
@@ -43,20 +42,6 @@ export default defineConfig({
 				...devices["Desktop Firefox"],
 				viewport: { width: 1280, height: 720 },
 			},
-			testIgnore: /mobile\.spec\.ts$/, // Skip mobile-only tests
-		},
-		{
-			name: "iphone-13",
-			use: {
-				...devices["iPhone 13"],
-				// iPhone 13 viewport: 390×844 (iOS Safari)
-			},
-			testIgnore: [
-				/a11y-keyboard\.spec\.ts$/, // Skip keyboard tests on touchscreen
-				/a11y-screen-reader\.spec\.ts$/, // Skip screen reader tests (different on mobile)
-				/navigation-desktop\.spec\.ts$/, // Skip desktop-only navigation tests
-				/components\/.*\.spec\.ts$/, // Skip component tests (device-independent behavior)
-			],
 		},
 	],
 

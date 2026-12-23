@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * Validator Tool Tests
  * Tests JSON Validator (complex validation UX) and URL Validator (metadata parsing)
- * Runs on both desktop and mobile
+ * Runs on desktop Firefox
  *
  * Per sample-based testing strategy:
  * - Tests TWO representative validators to validate server action integration

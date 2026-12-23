@@ -9,7 +9,7 @@ Comprehensive testing documentation for E2E, accessibility, performance, and uni
 | Type | Tool | Purpose |
 |------|------|---------|
 | **Unit Tests** | Vitest | Server Actions & utilities |
-| **E2E Tests** | Playwright | Desktop + mobile browser testing |
+| **E2E Tests** | Playwright | Desktop Firefox browser testing |
 | **Accessibility** | @axe-core/playwright | WCAG 2.0/2.1 Level AA compliance |
 | **Performance** | Lighthouse CI | Quality benchmarking |
 
@@ -113,14 +113,11 @@ pnpm test:e2e navigation.spec.ts
 # Run only desktop tests
 pnpm test:e2e --project=firefox-desktop
 
-# Run only mobile tests
-pnpm test:e2e --project=iphone-13
 ```
 
 **Test Projects:**
 
-- `firefox-desktop` (1920×1080) - Full desktop experience
-- `iphone-13` (390×844) - iOS Safari mobile testing
+- `firefox-desktop` (1280×720) - Desktop Firefox
 
 **Configuration:**
 
@@ -248,7 +245,7 @@ Only test 1-2 representative tools per category:
 - **`formatters.spec.ts`** - Tests TypeScript Formatter only (validates server action integration)
 - **`minifiers.spec.ts`** - Tests TypeScript Minifier only
 - **`encoders.spec.ts`** - Tests Base64 Encoder + JWT Decoder (bidirectional vs decode-only patterns)
-- Runs on **both desktop and mobile**
+- Runs on desktop Firefox
 
 #### 3. Accessibility Tests (`tests/e2e/a11y-*.spec.ts`)
 
@@ -256,7 +253,7 @@ Sample one tool per category:
 
 - Tests home, formatters category, minifiers category, encoders category pages
 - Tests ONE formatter tool, ONE minifier tool, ONE encoder tool (all use same page template)
-- Runs on **both desktop and mobile** (except keyboard/screen-reader which are desktop-only)
+- Runs on desktop Firefox
 
 #### 4. When Adding a New Tool
 
@@ -299,16 +296,6 @@ Sample one tool per category:
 - OpenGraph image URLs
 - Canonical URLs
 
-### Mobile Tests
-
-**Mobile-Specific:**
-- Mobile header and navigation drawer
-- Touch targets (44px minimum per WCAG 2.5.5)
-- Mobile menu interactions
-- Pinch-to-zoom disabled
-- Command menu on mobile
-- Scroll-to-top FAB
-
 ### Accessibility Tests
 
 #### WCAG Compliance
@@ -317,7 +304,7 @@ Sample one tool per category:
 - Home page
 - Category pages (formatters, minifiers)
 - All tool pages (formatters and minifiers)
-- Dark mode variants (desktop + mobile)
+- Dark mode variants
 
 **Standards:**
 - WCAG 2.0 Level A & AA
@@ -341,9 +328,6 @@ Sample one tool per category:
 - Sidebar collapse/expand
 - Skip links to main content
 
-**Mobile:**
-- Keyboard tests automatically skipped (touch devices)
-
 #### Screen Reader Compatibility
 
 **Coverage:**
@@ -357,9 +341,6 @@ Sample one tool per category:
 - Images with alt text
 - Icon-only buttons with aria-labels
 - No empty links or buttons
-
-**Mobile:**
-- Sidebar tests skipped (hidden by default)
 
 ---
 
@@ -536,20 +517,6 @@ Edit `playwright.config.ts` baseURL to use different port
 - Heavy AI content generation (should be disabled in tests)
 - Network issues
 - Resource-intensive operations
-
-### Mobile Test Issues
-
-**Keyboard Tests:**
-- Automatically skipped on mobile (touch devices don't have keyboards)
-- This is expected behavior
-
-**Sidebar Tests:**
-- Skipped on mobile (hidden by default)
-- Mobile uses navigation drawer instead
-
-**Touch Target Failures:**
-- Verify buttons use `size="icon-touch"` (44px minimum)
-- Check mobile viewport configuration
 
 ### Accessibility Violations
 
@@ -753,7 +720,7 @@ await page.locator('[data-testid="format-button"]').click();
 
 **Test Both Modes:**
 - Light and dark mode
-- Desktop and mobile viewports
+- Desktop viewport
 - With and without JavaScript
 
 **Don't Over-Exclude:**
@@ -836,20 +803,6 @@ Edit `playwright.config.ts` baseURL to use different port
 - Heavy AI content generation (should be disabled in tests)
 - Network issues
 - Resource-intensive operations
-
-### Mobile Test Issues
-
-**Keyboard Tests:**
-- Automatically skipped on mobile (touch devices don't have keyboards)
-- This is expected behavior
-
-**Sidebar Tests:**
-- Skipped on mobile (hidden by default)
-- Mobile uses navigation drawer instead
-
-**Touch Target Failures:**
-- Verify buttons use `size="icon-touch"` (44px minimum)
-- Check mobile viewport configuration
 
 ### Accessibility Violations
 
@@ -936,7 +889,6 @@ await editor.fill("") → await editor.press("Meta+A"); await editor.press("Back
 **Changing UI:**
 - Update selectors if test IDs change
 - Update accessibility tests if ARIA changes
-- Update mobile tests if responsive behavior changes
 
 **Refactoring:**
 - Tests should still pass after refactoring
@@ -970,7 +922,6 @@ tests/e2e/
 ├── tools/
 │   ├── formatters.spec.ts   # Formatter tests
 │   └── minifiers.spec.ts    # Minifier tests
-├── mobile.spec.ts           # Mobile-specific
 ├── seo.spec.ts              # SEO metadata
 ├── a11y-compliance.spec.ts  # WCAG compliance
 ├── a11y-keyboard.spec.ts    # Keyboard navigation

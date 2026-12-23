@@ -19,6 +19,7 @@
 - **Deferred follow-ups:**
   - Create replacement mobile E2E coverage once the project decides on the new mobile test strategy.
   - Track any follow-up automation changes required for future cross-device validation.
+  - Fix the pre-existing Moni desktop E2E failures and add the Moni E2E suite to CI in #64.
 
 ## Constraints
 
@@ -58,13 +59,24 @@
 ## Verification plan
 
 - **Automated checks:**
-  - Run the repo’s Playwright E2E checks in the affected apps after the cleanup.
-  - Search for remaining `iphone-13` and `mobile.spec.ts` references in the repo.
+  - Build both apps for E2E testing and run the Codemata desktop Playwright suite.
+  - Run the Moni desktop suite and report its existing failures; fixing them is deferred to #64.
+  - Search active config and documentation for remaining `iphone-13` and `mobile.spec.ts` references.
 - **Manual checks:**
   - Review the remaining test matrix to ensure no stale mobile configuration remains in docs or configs.
 - **Success signal:**
-  - `pnpm test:e2e` passes without the iPhone 13 project configured.
+  - The Codemata desktop suite passes without the iPhone 13 project configured.
+  - Both apps have only the desktop Firefox project configured; the Moni suite's known failures are documented rather than treated as passing.
   - No remaining `iphone-13` or `mobile.spec.ts` references remain in the repo’s active config and docs.
+
+### Owner-approved verification deviation
+
+The original plan required both app E2E suites to pass. On 2026-12-22, the
+owner approved deferring Moni's existing failures. The desktop suite ran with
+40 passing and 9 failing; two representative failures were reproduced with the
+original desktop configuration. Moni E2E tests are not currently run in CI.
+Fixing those failures and enabling the suite in CI is tracked in #64. This
+deviation does not waive the Codemata E2E suite or the project-removal checks.
 
 ## Knowledge-base and documentation update
 

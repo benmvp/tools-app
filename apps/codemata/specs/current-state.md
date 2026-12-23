@@ -1,6 +1,6 @@
 # Codemata Current State
 
-Last Updated: 2026-08-29
+Last Updated: 2026-12-22
 
 ## Purpose
 
@@ -41,7 +41,7 @@ Codemata is the live developer-tools app in Tools App. It provides browser-acces
 ## Testing and Quality Reality
 
 - Unit tests exist for formatters, minifiers, encoders, validators, generators, viewers, and tool-data helpers.
-- End-to-end and accessibility test infrastructure exists in the app-level test stack.
+- End-to-end and accessibility tests run in desktop Firefox; no mobile Playwright project is configured ([configuration](../playwright.config.ts)).
 - Type-checking, linting, and formatting commands are provided at app and repo scope.
 
 ## Known Drift and Gaps

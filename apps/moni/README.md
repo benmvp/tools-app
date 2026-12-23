@@ -153,7 +153,7 @@ All tool metadata lives in `lib/tools-data.ts`:
 |------|---------|
 | **Biome** | Linting and formatting |
 | **Vitest** | Unit testing |
-| **Playwright** | E2E testing (desktop + mobile) |
+| **Playwright** | E2E testing (desktop Firefox) |
 | **@axe-core/playwright** | Accessibility testing (WCAG 2.0/2.1 AA) |
 | **Lighthouse CI** | Performance & quality benchmarking |
 | **TypeScript** | Type checking |
@@ -318,7 +318,7 @@ All checks must pass before committing to maintain code quality.
 Moni has comprehensive test coverage:
 
 - **Unit Tests** (Vitest) - Server Actions & utilities
-- **E2E Tests** (Playwright) - Desktop & mobile flows
+- **E2E Tests** (Playwright) - Desktop flows
 - **Accessibility** (axe-core) - WCAG 2.0/2.1 Level AA compliance
 - **Performance** (Lighthouse CI) - Quality benchmarking
 
@@ -498,7 +498,7 @@ Moni has comprehensive end-to-end testing, accessibility compliance, and perform
 ### Test Stack
 
 - **Unit Tests**: Vitest (72 tests covering Server Actions & utilities)
-- **E2E Tests**: Playwright with Firefox (desktop + mobile)
+- **E2E Tests**: Playwright with desktop Firefox
 - **Accessibility**: axe-core for WCAG 2.0/2.1 Level AA compliance
 - **Performance**: Lighthouse CI for quality benchmarking
 
@@ -521,13 +521,10 @@ pnpm test:e2e navigation.spec.ts
 # Run only desktop tests
 pnpm test:e2e --project=firefox-desktop
 
-# Run only mobile tests
-pnpm test:e2e --project=iphone-13
 ```
 
 **Test Projects:**
-- `firefox-desktop` (1920×1080) - Full desktop experience
-- `iphone-13` (390×844) - iOS Safari mobile testing
+- `firefox-desktop` (1280×720) - Desktop Firefox
 
 **Configuration:**
 - Workers: 1 locally (sequential), 2 in CI (parallel)
@@ -535,7 +532,7 @@ pnpm test:e2e --project=iphone-13
 - Video: Retained on failure for debugging
 - Location: `tests/e2e/**/*.spec.ts`
 
-### E2E Test Coverage (116 tests passing)
+### E2E Test Coverage
 
 **Desktop Tests (26 tests):**
 - Navigation between pages (home, categories, tools)
@@ -547,25 +544,17 @@ pnpm test:e2e --project=iphone-13
 - Dark mode toggle persistence
 - SEO metadata validation (titles, descriptions, OG images, canonical URLs)
 
-**Mobile Tests (9 tests):**
-- Mobile header and navigation drawer
-- Touch targets (44px minimum per WCAG 2.5.5)
-- Mobile menu interactions
-- Pinch-to-zoom disabled
-- Command menu on mobile
-- Scroll-to-top FAB
+**Accessibility Tests:**
 
-**Accessibility Tests (81 tests total):**
-
-*WCAG Compliance (42 tests):*
+*WCAG Compliance:*
 - Home page compliance
 - Category pages (formatters, minifiers)
 - All tool pages (formatters and minifiers)
 - Color contrast validation (4.5:1 minimum)
-- Dark mode testing (desktop + mobile)
+- Dark mode testing
 - CodeMirror editor wrapped in accessible sections
 
-*Keyboard Navigation (12 tests desktop, 12 skipped mobile):*
+*Keyboard Navigation:*
 - Tab order follows logical flow
 - Focus indicators visible on all interactive elements
 - Enter activates buttons/links
@@ -576,7 +565,7 @@ pnpm test:e2e --project=iphone-13
 - Sidebar collapse/expand
 - Skip links to main content
 
-*Screen Reader (27 tests, 1 skipped mobile):*
+*Screen Reader:*
 - ARIA labels on all interactive elements
 - Proper ARIA roles (dialog, menu, button)
 - Tool configuration dropdowns properly labeled
@@ -685,10 +674,6 @@ All checks must pass to ensure production-ready code quality.
 - Increase timeout in `playwright.config.ts` if tests fail on slow machines
 - Check network tab for slow API calls
 
-**Mobile Tests Failing:**
-- Mobile keyboard tests are automatically skipped (touch devices don't have keyboards)
-- Sidebar tests are skipped on mobile (hidden by default)
-
 **Accessibility Violations:**
 - Run axe DevTools browser extension to debug locally
 - CodeMirror internals (.cm-content, .cm-scroller) are excluded from scans
@@ -738,7 +723,6 @@ pnpm test:lighthouse
 - ✅ Configuration changes (indentation options)
 - ✅ Error handling (invalid code)
 - ✅ Navigation (sidebar, command menu ⌘K, categories)
-- ✅ Mobile responsive behavior (iPhone 13 viewport)
 - ✅ Dark mode toggle & persistence
 - ✅ SEO metadata validation (titles, OG images, canonical URLs)
 
