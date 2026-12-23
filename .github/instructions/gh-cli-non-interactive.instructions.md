@@ -1,15 +1,16 @@
 ---
-description: "Use when running any gh CLI command in this repository. Enforce non-interactive gh usage and required environment prefixes when interaction is possible."
+description: "Use when running any gh CLI command in this repository. Enforce non-interactive gh usage via explicit command flags without inline environment variable prefixes."
 name: "GitHub CLI Non-Interactive Usage"
 ---
 # GitHub CLI Non-Interactive Usage
 
 - This rule applies to all `gh` commands in this repository.
-- If a `gh` command may be interactive (prompts, pager, editor, confirmations), prepend `GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat`.
-- If a `gh` command is already explicitly non-interactive, the prefix is optional and does not need to be added.
+- Use explicit non-interactive command flags (`--json`, `--body`, `--body-file`, `--title`, `--yes`, etc.) so `gh` never prompts, opens an editor, or invokes a pager.
+- Do not prepend inline environment variable prefixes (such as `GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat`) to `gh` commands; standalone or automated runners should configure those in their environment rather than per-command.
 - Prefer command flags that keep behavior deterministic and script-friendly.
 - Summarize key command results for the user.
 
 Examples:
-- `GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh pr checks 37`
-- `GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh stack submit`
+- `gh pr checks 37`
+- `gh issue view 42 --json number,title,body,labels`
+- `gh issue comment 42 --body-file /tmp/comment.md`
