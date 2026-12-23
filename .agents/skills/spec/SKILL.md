@@ -3,18 +3,19 @@ name: spec
 description: |
   Claims a validated issue from Ready for Planning, writes a draft spec in an
   agent-owned planning folder, and opens a draft PR to review the specification
-  before implementation begins.
+  before implementation begins. Also reworks specs that failed validation.
 ---
 
 # Spec
 
-Use this skill to turn a validated backlog item into a concrete implementation plan and a reviewable draft PR. This stage owns the `Ready for Planning` -> `Planning` transition.
+Use this skill to turn a validated backlog item into a concrete implementation plan and a reviewable draft PR. This stage owns the `Ready for Planning` -> `Planning` transition, and the rework of specs that fail validation while in `Planning`.
 
 ## When to use
 
 - After `/refinement-validation` has promoted an issue to `Ready for Planning`.
 - For a single issue that is already validated and ready to spec.
 - When an issue needs a concrete implementation plan and a reviewable PR before development starts.
+- After `/spec-validation` has failed a spec.
 
 ## Mandate: spec creation
 
@@ -22,7 +23,7 @@ This skill creates the spec artifact and the draft PR, but it does not implement
 
 - write production code
 - change the issue body
-- claim more than one item in a single run
+- claim or rework more than one item in a single run
 - move an item into `Ready for Development` without validator approval
 
 It does claim the item into `Planning` by creating a PR-backed working artifact.
@@ -53,21 +54,18 @@ Resolve project and field IDs dynamically with `gh` each run:
 
 ## Selection
 
-Process a single item when:
+Process one `benmvp/tools-app` item that has neither `blocked` nor `parked`, has no `spec-promotion-pending` transition, and is one of:
 
-- `Status="Ready for Planning"`
-- issue is in `benmvp/tools-app`
-- label `validated-refinement` is present
-- `blocked` is absent
-- `parked` is absent
+- **New spec:** `Status="Ready for Planning"` and `validated-refinement` is present.
+- **Rework:** `Status="Planning"`, `agent-specced` is present, `validated-spec` is absent, `rework-pending` is true, and no validation failure transition is pending. This includes answered human questions raised by `spec`. Skip items at the rejection threshold in sweep mode; a human may explicitly invoke `/spec <issue-number>` after clearing `blocked`. See `SPEC_CRITERIA.md` for these terms.
 
 This skill must work from issue-backed project items only. It never starts from a branch, PR, or review thread. If a project item is not issue-backed, it is not eligible.
 
-If multiple items qualify, pick the one with the highest `Priority` value, then the oldest `createdAt`.
+If multiple items qualify, of either kind, pick the one with the highest `Priority` value, then the oldest `createdAt`. An explicit issue number selects only that issue and never overrides `blocked` or `parked`.
 
 ## Issue-to-PR linkage
 
-The producer must map the issue to a single draft PR for that issue:
+For a new spec, the producer must map the issue to a single draft PR for that issue:
 
 - find the issue-backed project item by `Status="Ready for Planning"`
 - ensure the local base is fresh from `origin/main` before creating the branch (`git fetch origin main && git checkout -b <type>/<issue-number>-<slug> origin/main`)
@@ -83,7 +81,7 @@ The issue remains the canonical tracker. The PR is the review artifact for the s
 
 1. Read `.agents/workflow-criteria/SPEC_CRITERIA.md`.
 2. Discover the project and field IDs.
-3. Select the highest-priority eligible issue-backed item.
+3. Select the highest-priority eligible issue-backed item. If it is a rework item, follow [Rework](#rework) instead of the remaining steps.
 4. Fetch `origin/main` and create or reuse the issue-linked branch: `<type>/<issue-number>-<slug>`.
 5. Create the ephemeral spec file under `.agents/plans/`.
 6. Push the spec commit with `[skip ci]` to avoid unnecessary CI during planning.
@@ -100,11 +98,32 @@ The issue remains the canonical tracker. The PR is the review artifact for the s
    - **Spec Artifact:** [.agents/plans/<issue-number>-<slug>.md](.agents/plans/<issue-number>-<slug>.md)
    - **Status:** Moved to `Planning` for validation review.
    ```
-10. Read issue comments and PR review comments before reworking the spec.
-11. Post an issue comment when the spec requires human answer on scope, not for routine review chatter.
-12. Move the project item from `Ready for Planning` to `Planning` only after the PR and issue comment exist.
-13. Add `agent-specced` label to the issue.
-14. Return a compact summary.
+10. Post an issue comment when the spec requires human answer on scope, not for routine review chatter.
+11. Move the project item from `Ready for Planning` to `Planning` only after the PR and issue comment exist.
+12. Add `agent-specced` label to the issue.
+13. Return a compact summary.
+
+## Rework
+
+Reuse the issue's existing branch and draft PR. Do not create new ones, and leave `Status` in `Planning`.
+
+1. Record the original branch and verify the working tree is clean. Fetch and check out the linked PR branch without resetting any existing local commits. If a previous interrupted run left a local WIP commit on that branch, inspect and continue it.
+2. Read all unresolved rejection comments using the trusted exact-marker matcher in `SPEC_CRITERIA.md`, their associated failing PR reviews and inline comments (`gh api repos/benmvp/tools-app/pulls/<pr-number>/reviews` and `.../comments`), all unresolved `spec-open-question` comments, and their later answers from the repository owner or a user with verified `write`, `maintain`, or `admin` permission. Either kind of trigger may be absent.
+3. Revise the spec to address every cited gap, checking claims against current `origin/main`.
+4. If a gap needs a human decision or any unresolved scope question has not been answered, follow [Open question handling](#open-question-handling) and stop without posting `spec-ready`.
+5. If edits are needed, commit with `[skip ci]` and push to the same branch, using `gh stack push` if it is stack-managed. On retry, if all gaps and answers are already reflected in the linked PR, verify the existing remote head instead; do not require an empty commit. If a rejection exists, verify that the remote head is a different commit descended from its evaluated revision. For question-only rework there is no failure ancestry check.
+6. Verify the GitHub identity used to post the handoff has repository `write`, `maintain`, or `admin` permission (the repository owner is accepted). Post this issue comment only after every cited gap and answered question is reflected in the spec, and the live PR head equals the full SHA in the marker:
+
+   ```markdown
+   <!-- agent:spec-ready issue=<number> pr=<pr-number> sha=<full-head-sha> fail=<latest-unresolved-rejection-id-or-none> question=<latest-unresolved-question-id-or-none> -->
+   ## Spec reworked
+
+   - **Draft PR:** #<pr-number>
+   - **Head SHA:** `<head-sha>`
+   - **Addressed:** <every unresolved rejection gap and question answer through the marker IDs, or `none` where absent>
+   ```
+7. Run cleanup on every exit after checkout. On success, restore the original branch after verifying the push. If stopping for a human answer after editing, commit the partial edits locally as an unpushed WIP commit on the PR branch, record its SHA, then restore the original branch. On the next run, continue that local commit; do not reset it. If preservation or branch restoration fails, stop and report the current branch and saved work instead of discarding changes.
+8. Return a compact summary.
 
 ## File layout
 
@@ -164,11 +183,11 @@ The spec must include:
 
 ## Open question handling
 
-If a human answer is required before the spec can be trusted, post a comment on the issue with a clear owner and change the item to the appropriate blocked path.
+If a human answer is required before the spec can be trusted, post an issue comment beginning with `<!-- agent:spec-open-question -->`, identify the question and owner, and apply `blocked`. Leave the issue in `Planning`. After the repository owner or an authorized maintainer answers and clears `blocked`, `/spec` incorporates the answer into the spec and linked PR and posts a valid `spec-ready` handoff. `/spec-validation` must not evaluate the issue before that handoff.
 
 This is not a validation failure. It is a genuine scope or decision dependency.
 
-When the blocker is resolved, the validator removes `blocked` and re-runs validation. A human may also clear `blocked` after resolving an external dependency they own, and the validator still re-checks the spec before continuing. The producer does not clear blockers directly.
+For external blockers unrelated to a scope question in `Planning`, the existing validator-owned blocker-removal flow in `SPEC_CRITERIA.md` still applies. The producer never removes `blocked`.
 
 ## PR review comment handling
 
@@ -191,6 +210,7 @@ Return a compact report containing:
 - branch name
 - PR URL or draft PR status
 - spec file path
-- project item status change
+- project item status change (none for rework)
+- for rework, the gaps addressed
 - any open question or blocker captured on the issue
 - follow-up actions

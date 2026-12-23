@@ -13,6 +13,10 @@ Two skills reference this file:
 
 Neither skill may restate or fork these criteria. Change them here only.
 
+The operator-enforced single-agent prerequisite for all AI Harness stages is
+defined in `.github/copilot-instructions.md#ai-harness-workflow-concurrency`.
+The development lease below remains required.
+
 ## Column ownership
 
 The board alternates between active columns, where work happens, and readiness
@@ -150,7 +154,7 @@ Rules:
 ```text
 development            -> -label:blocked AND -label:parked AND (
                            (Status="Ready for Development" AND label:validated-spec
-                            AND NOT stale-spec)
+                            AND NOT stale-spec AND NOT active-development-lease)
                            OR (Status="In Development" AND implementation-pending
                                AND rejectionCount<2 AND NOT active-development-lease))
 development-validation -> -label:parked AND -label:blocked

@@ -12,6 +12,10 @@ Two skills reference this file:
 
 Neither skill may restate or fork these criteria. Change them here only.
 
+The operator-enforced single-agent prerequisite for all AI Harness stages is
+defined in `.github/copilot-instructions.md#ai-harness-workflow-concurrency`.
+Claims are not atomic locks and do not replace that prerequisite.
+
 ## Column ownership
 
 The board alternates between **active** columns, where work and rework happen,
@@ -33,8 +37,8 @@ Consequences that all stages depend on:
 - A readiness column is entered **only** by a validator, so its contents are
   always certified. A producer never moves an item into one.
 - A producer moves an item only to **claim** it out of a readiness column into
-  the next active column. That claim is what prevents two runs picking up the
-  same item.
+  the next active column. The single-agent prerequisite prevents overlapping
+  runs from claiming the same item.
 - **Failure is not a move.** A rejected item stays in the active column it was
   already in, without its gate label. It is already in the right place, because
   that column is where rework happens.

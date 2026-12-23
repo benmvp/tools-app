@@ -60,7 +60,8 @@ Resolve project and field IDs dynamically with `gh` each run:
 Process a single issue-backed item in `benmvp/tools-app` when either:
 
 - `Status="Ready for Development"`, `validated-spec` is present, it is not
-  `stale-spec` according to `SPEC_CRITERIA.md`, and both `blocked` and
+  `stale-spec` according to `SPEC_CRITERIA.md`, no active development lease
+  exists, and both `blocked` and
   `parked` are absent.
 - `Status="In Development"`, `implementation-pending` is true according to
   `DEVELOPMENT_CRITERIA.md`, both `blocked` and `parked` are absent, and the
