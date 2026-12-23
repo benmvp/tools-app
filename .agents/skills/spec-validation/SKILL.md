@@ -63,7 +63,7 @@ Never evaluate a `rework-pending` or `spec-question-pending` item, even when ask
 
 This skill must work from issue-backed project items only. It does not infer work from PRs or branch names. Always skip non-issue or draft items and note them as skipped.
 
-Always skip items labeled `parked` and note them as skipped. Recorded-transition recovery is the sole exception to the `blocked` exclusion: it may run while blocked to finish or cancel an already-recorded transition, but may not evaluate or publish a new verdict.
+Always skip items labeled `parked` and note them as skipped. Recorded-transition recovery and directed `blocked-clearance-eligible` checks are the only exceptions to the `blocked` exclusion.
 
 Exclude `blocked` items from normal sweep selection. A human may clear the label after resolving an external dependency; the validator then re-evaluates the item before it proceeds.
 
@@ -71,9 +71,9 @@ Exclude `blocked` items from normal sweep selection. A human may clear the label
 
 1. Read `.agents/workflow-criteria/SPEC_CRITERIA.md`.
 2. Discover project and field IDs.
-3. Find the selected item. If it has `validation-transition-pending` or `spec-promotion-pending`, do not evaluate the spec again. Verify record trust, issue-to-PR linkage, revision, and intervening gate changes as required by `SPEC_CRITERIA.md`. Recover the recorded transition idempotently, or cancel and restore its prior gate state when the head or issue snapshot changed. If verification or safe restoration fails, stop for human review. Return a recovery summary.
+3. Find the selected item. If it has `validation-transition-pending` or `spec-promotion-pending`, do not evaluate the spec again. Verify record trust, issue-to-PR linkage, revision, and intervening gate changes as required by `SPEC_CRITERIA.md`. Replay a recorded failure idempotently; only a pending promotion is cancelled and restored when its head or issue snapshot changed. If verification or safe restoration fails, stop for human review. Return a recovery summary. For a directed `blocked-clearance-eligible` item, verify the recorded dependency first; clear `blocked` only if independently confirmed resolved, then reselect for directed evaluation.
 4. Capture the issue edit timestamp and complete comment snapshot, gather issue context, PR context, and comment history, then verify the issue snapshot did not change during the read.
-5. Capture the full linked PR head SHA and read the spec file at that exact revision. For unresolved rework, verify the latest `spec-ready` marker identifies the current issue, linked PR, captured SHA, and latest unresolved rejection/question IDs; verify its author has repository `write`, `maintain`, or `admin` permission (or is the repository owner). If it cites a rejection, verify the head is a different descendant of the evaluated failure revision; question-only rework has no ancestry check. When it cites a question, verify a later answer from the repository owner or an authorized maintainer exists before the handoff.
+5. Capture the full linked PR head SHA and read the spec file at that exact revision. For unresolved rework, verify the latest `spec-ready` marker identifies the current issue, linked PR, captured SHA, and latest unresolved rejection/question IDs; verify its author has repository `write`, `maintain`, or `admin` permission (or is the repository owner). If it cites a rejection, verify the head is a different descendant of the evaluated failure revision; question-only rework has no ancestry check. Verify every unresolved gap and authorized question answer through those IDs is reflected in the spec and handoff.
 6. Evaluate every criterion and record the verdict.
 7. Decide among pass, fail, or external blocker. Recheck the live PR head and issue snapshot before publishing the verdict; if either changed, stop without publishing. For a pass or blocked verdict, also verify the snapshot and intervening gate changes before each update and settlement; if the head or snapshot changed after recording the verdict, cancel through promotion recovery. A recorded failure instead follows failure recovery.
 8. Return a compact summary.
@@ -112,9 +112,9 @@ When all criteria pass:
 
 Any criterion unmet in an eligible evaluation, including a directed evaluation at or above the threshold:
 
-1. Record the rejection on the issue **before** changing project status or labels. Use one issue comment beginning with `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->`, where `SHA` is the evaluated PR head. Include the failed criteria, the resolution for each, and the circuit-breaker marker for the second or later rejection. This is the recovery payload and immediately prevents another validation run on that revision.
+1. Record the rejection on the issue **before** changing project status or labels. Use one issue comment beginning with `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->`, where `SHA` is the evaluated PR head. Include the prior status, whether `validated-spec` and `blocked` were present, the failed criteria, the resolution for each, and the circuit-breaker marker for the second or later rejection. This is the recovery payload and immediately prevents another validation run on that revision.
 2. Post a fail review comment on the draft PR beginning with the same marker. Name every failed criterion and what would resolve it.
-3. Set `Status` to `Planning`. This is a no-op for initial validation and returns a stale item from `Ready for Development` to the rework column.
+3. Set `Status` to `Planning`. This is a no-op for initial validation and returns a stale item from `Ready for Development` to the rework column. Before each status or gate-label change, including recovery, check for intervening human changes as required by `SPEC_CRITERIA.md`.
 4. Remove `validated-spec` if present. For the second or later rejection, also apply `blocked`.
 5. After the PR review, status, labels, and any `blocked` state have all been updated, post `<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->` on the issue. This makes the item eligible for `/spec` rework.
 6. If interrupted before the settled marker, the next validator run finishes these same recorded updates idempotently without re-evaluating the spec or recording another rejection.
@@ -125,6 +125,9 @@ Any criterion unmet in an eligible evaluation, including a directed evaluation a
    ## Spec validation failed (Round N)
 
    - **Draft PR:** #<pr-number>
+   - **Prior status:** <status>
+   - **Prior validated-spec:** <present-or-absent>
+   - **Prior blocked:** <present-or-absent>
    - **Verdict:** Fail
    - **Status:** In `Planning` for rework. See PR review comments for details.
    ```

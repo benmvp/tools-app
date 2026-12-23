@@ -153,6 +153,7 @@ spec validation      -> -label:parked AND (
                                AND NOT spec-promotion-pending))))
 spec validation directed -> issue=N AND -label:parked AND (
                               validation-transition-pending OR spec-promotion-pending
+                              OR blocked-clearance-eligible
                               OR (-label:blocked AND NOT rework-pending
                                   AND NOT spec-question-pending
                                   AND NOT validation-transition-pending
@@ -190,10 +191,17 @@ history when the current branch has moved. If the identity, linkage, or
 revision cannot be verified, stop and request human review; do not settle it.
 Legacy failures lacking PR/SHA remain countable but are not replayed.
 
-New failure comments include `pr=N sha=<full-head-sha>`. The validator writes
-the issue failure comment before changing project status or labels, immediately
-making that PR revision ineligible for another evaluation. After the PR review,
-status, labels, and any `blocked` state have all been updated, it posts
+New failure comments include `pr=N sha=<full-head-sha>` and record the prior
+project status and whether `validated-spec` and `blocked` were present. The
+validator writes the issue failure comment before changing project status or
+labels, immediately making that PR revision ineligible for another evaluation.
+Before each failure status or gate-label change, including recovery, apply the
+same intervening-human-change and uncertain-provenance checks as promotion
+recovery below. If a human changed a gate or its origin cannot be established,
+stop for human review rather than overwriting it. For older recorded failures
+with PR and SHA but no prior gate state, require human confirmation of the
+intended transition before replaying it. After the PR review, status, labels,
+and any `blocked` state have all been updated, the validator posts
 `<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->`.
 `validation-transition-pending` is true while the latest new-format failure
 lacks a matching settled marker. During that state the validator may only
@@ -258,6 +266,15 @@ along with the linked PR and evaluated full SHA. A verdict with a promotion mark
 closes triggers only after its matching `applied` settlement; a cancelled or
 pending verdict does not and is excluded from accepted-verdict staleness checks.
 A trigger newer than an accepted record is unresolved.
+
+The latest unresolved rejection and question IDs in a handoff are watermarks,
+not the only triggers addressed. The producer must read every unresolved
+rejection and question through those IDs, address every cited gap, and obtain
+an authorized answer for each question. The handoff lists how each was
+addressed. The validator verifies all of them before accepting the handoff;
+an incomplete handoff is not valid. A successful validation then closes all
+verified triggers through each watermark. Later triggers remain unresolved.
+
 A legacy trusted pass without trigger IDs closes only
 earlier triggers covered by a handoff that was valid at the time of that pass;
 if this cannot be established, stop for human review rather than silently
@@ -287,7 +304,7 @@ When a scope question is pending, `/spec` must verify a later answer from the
 repository owner or a user with repository `write`, `maintain`, or `admin`
 permission before incorporating it and posting the handoff. `spec-validation`
 independently verifies that the qualifying answer comment exists after the
-question and before the handoff.
+question and before the handoff, for every unresolved question.
 
 Sweep evaluations exclude items at the rejection threshold, including stale
 specs. Recovery is exempt. After a human clears `blocked`, an explicit
@@ -297,6 +314,17 @@ circuit breaker and either a valid handoff for all unresolved triggers or a
 prior successful validation that already closed those triggers. Directed
 validation never bypasses unresolved handoffs. A later stale spec at the
 threshold still requires directed validation.
+
+`blocked-clearance-eligible` applies only to a directed validator run for a
+`Ready for Development` issue with `blocked`, whose latest accepted verdict is
+a criteria-met external blocker, with no pending transition or rework. The
+validator verifies that the current `blocked` label belongs to that external
+blocker and was not subsequently applied for a circuit breaker or another
+reason. If provenance is unclear, it leaves `blocked` and asks a human. It
+checks the recorded dependency first; only if independently confirmed resolved
+does it remove `blocked` and re-evaluate under the normal directed eligibility
+and threshold rules. It never uses this path to clear a circuit breaker or an
+unanswered scope question.
 
 ## Comment markers
 
@@ -350,23 +378,28 @@ A validated item is stale when any of the following is true:
   trusted pass or criteria-met blocked comment. A legacy record without a SHA is
   stale unless its evaluated SHA can be verified from its corresponding PR review.
 
-The validator captures the issue's `lastEditedAt` (including `null`) and all
+The validator captures the issue's `lastEditedAt` (including `null`) and relevant
 issue comments' numeric IDs and `updated_at` values before reading the issue
 context. After reading, it captures them again and stops without a verdict if
-they changed. The `comment_cursor` is the ID of the latest comment ordered by
+they changed. The `comment_cursor` is the ID of the latest relevant comment ordered by
 `(updated_at, numeric ID)`, or `none` when there are no comments. Store the full
 list of `(ID, updated_at)` pairs in the promotion verdict, not only the cursor,
 so edits or deletions of older comments are detectable.
 
-For comparison, exclude only the promotion's own trusted issue verdict and
-its exact matching trusted settlement, even if a different approved validator
-authored the settlement. Do not ignore other comments based on author: a human
-may use the same account as a validator. Any other new, edited, or deleted
-issue comment changes the snapshot. For a legacy accepted verdict without an
+For snapshot capture and comparison, exclude the promotion's own trusted issue
+verdict and its exact matching trusted settlement, even if a different approved
+validator authored the settlement. Also exclude pure development lease
+bookkeeping comments containing only an exact `development-started`,
+`development-lease-renewed`, or `development-released` marker for this issue
+and a run ID, when authored by the repository owner or a user with verified
+`write`, `maintain`, or `admin` permission. A comment with any other content is
+not pure bookkeeping and remains relevant. Apply the same exclusion to stored
+snapshots when comparing them. Do not ignore other comments based on author:
+a human may use the same account as a validator. Any other new, edited, or
+deleted issue comment changes the snapshot. For a legacy accepted verdict without an
 issue snapshot, use the verdict timestamp: a later issue edit or any issue
-comment created or edited later makes it stale, except its own exact matching
-trusted settlement. If the necessary history cannot be verified, treat it as
-stale.
+comment created or edited later makes it stale, subject to the same exclusions.
+If the necessary history or bookkeeping author cannot be verified, treat it as stale.
 
 The validator evaluates the spec at a captured full PR head SHA and rechecks
 the live head and issue snapshot before publishing a verdict. If either changed,
