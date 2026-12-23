@@ -89,12 +89,18 @@ item before it proceeds.
 4. Gather issue context, PR context (including the current PR head SHA), and
    comment history, including any prior `<!-- agent:development-deviation -->`
    notices.
-5. Read the spec file, the PR diff at that head SHA, and the tests, and
-   evaluate them against each other and the repo. Verify repo health without
-   mutating files (`pnpm lint` and `pnpm type-check`; never `pnpm format`).
-6. Evaluate every criterion and record the verdict.
-7. Decide among pass, fail, or external blocker.
-8. Return a compact summary.
+5. Verify the local working tree is clean (`git status --porcelain` is empty;
+   abort without modifying files if dirty), record the current branch, fetch
+   the PR branch, and check out the evaluated commit with
+   `git checkout --detach <head-sha>`. If the PR modifies `pnpm-lock.yaml`, run
+   `pnpm install --frozen-lockfile`.
+6. Against that exact checkout, read the spec file, the PR diff, docs, and
+   tests, and evaluate them against each other and the repo. Verify repo health
+   without mutating files (`pnpm lint` and `pnpm type-check`; never
+   `pnpm format`).
+7. Evaluate every criterion and record the verdict.
+8. Decide among pass, fail, or external blocker.
+9. Restore the original branch and return a compact summary.
 
 ## Outcome paths
 
