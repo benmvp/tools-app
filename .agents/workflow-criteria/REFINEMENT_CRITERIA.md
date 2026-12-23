@@ -5,7 +5,7 @@ project for `benmvp/tools-app`.
 
 Two skills reference this file:
 
-- `.agents/skills/backlog-refinement/SKILL.md` uses it to decide when an item's
+- `.agents/skills/refinement/SKILL.md` uses it to decide when an item's
   refinement is complete.
 - `.agents/skills/refinement-validation/SKILL.md` uses it to decide what gets
   promoted out of `Backlog`.
@@ -158,7 +158,7 @@ Both are shown explicitly below, because a stage that only excludes one of them
 will loop.
 
 ```text
-backlog-refinement    -> Status=Backlog AND -label:validated-refinement
+refinement            -> Status=Backlog AND -label:validated-refinement
                          AND -label:blocked AND -label:parked
 refinement-validation -> -label:parked AND (
                            (Status=Backlog AND label:agent-refined
@@ -181,7 +181,8 @@ decision. Validators do **not** exclude `blocked`, because they are what clears
 it once the blocker resolves.
 
 `rejectionCount` is the number of comments whose marker begins with
-`<!-- agent:validation-fail` on the issue, counted by prefix as described in
+`<!-- agent:refinement-validation-fail` (or the deprecated
+`<!-- agent:validation-fail`) on the issue, counted by prefix as described in
 [Matching markers that carry attributes](#matching-markers-that-carry-attributes).
 Excluding items at 3 is what makes the circuit breaker terminal instead of merely
 advisory.
@@ -201,23 +202,41 @@ locate it without parsing prose. Markers are invisible in rendered Markdown.
 
 | Marker | Author | Meaning |
 | --- | --- | --- |
-| `<!-- agent:planning-brief -->` | `backlog-refinement` | Structured Planning Brief |
-| `<!-- agent:validation-pass -->` | `refinement-validation` | Refinement passed the criteria |
-| `<!-- agent:validation-fail round=N -->` | `refinement-validation` | Refinement failed; `N` is the 1-based rejection count |
-| `<!-- agent:validation-blocked -->` | `refinement-validation` | External blocker found; item promoted and labeled `blocked` |
+| `<!-- agent:planning-brief -->` | `refinement` | Structured Planning Brief |
+| `<!-- agent:refinement-validation-pass -->` | `refinement-validation` | Refinement passed the criteria |
+| `<!-- agent:refinement-validation-fail round=N -->` | `refinement-validation` | Refinement failed; `N` is the 1-based rejection count |
+| `<!-- agent:refinement-validation-blocked -->` | `refinement-validation` | External blocker found; item promoted and labeled `blocked` |
 | `<!-- agent:followup-proposal -->` | any stage | Proposed follow-up issue; see below |
 
 Never match on comment prose. Wording changes; markers do not.
 
+### Deprecated markers (backwards compatibility)
+
+The earlier bare markers below are **deprecated** and must not be emitted in new
+comments. Always emit the `refinement-validation-*` markers above.
+
+| Deprecated marker | Replaced by |
+| --- | --- |
+| `<!-- agent:validation-pass -->` | `<!-- agent:refinement-validation-pass -->` |
+| `<!-- agent:validation-fail round=N -->` | `<!-- agent:refinement-validation-fail round=N -->` |
+| `<!-- agent:validation-blocked -->` | `<!-- agent:refinement-validation-blocked -->` |
+
+Skills must still recognize these deprecated markers when reading existing issue
+history (for example, staleness checks, rejection counting, and reading prior
+rejection gaps) so issues validated before this rename continue working without
+migration.
+
 ### Matching markers that carry attributes
 
-`<!-- agent:validation-fail round=N -->` is the only marker with a variable part.
-`N` is a placeholder for a digit, so **no comment ever contains the literal text
-`round=N`**.
+`<!-- agent:refinement-validation-fail round=N -->` (and its deprecated form
+`<!-- agent:validation-fail round=N -->`) is the only marker with a variable
+part. `N` is a placeholder for a digit, so **no comment ever contains the literal
+text `round=N`**.
 
-Match it by prefix:
+Match it by either prefix:
 
 ```text
+<!-- agent:refinement-validation-fail
 <!-- agent:validation-fail
 ```
 
@@ -225,8 +244,9 @@ Matching the full literal, with either `round=N` or a specific number, silently
 finds nothing or finds only one round. Since the rejection count drives the
 circuit breaker, a wrong match here means the breaker never trips.
 
-Where this file and the skills refer to "`validation-fail` markers" in prose,
-they mean every comment matching that prefix, regardless of round number.
+Where this file and the skills refer to "`refinement-validation-fail` markers"
+in prose, they mean every comment matching either prefix, regardless of round
+number.
 
 ## Follow-up proposals
 
@@ -273,7 +293,7 @@ That field is the dedupe key: a proposal already carrying an issue number is
 skipped. No separate state store is needed.
 
 A materialized issue enters `Backlog` with no `validated-refinement`, so
-`backlog-refinement` picks it up on the next sweep with no special handling.
+`refinement` picks it up on the next sweep with no special handling.
 
 ## Staleness
 
@@ -286,9 +306,11 @@ Do **not** compare against `issue.updatedAt`. Posting a comment bumps
 A validated item is stale when either is true:
 
 - `issue.lastEditedAt` (falling back to `issue.createdAt` when never edited) is
-  newer than the latest `<!-- agent:validation-pass -->` comment.
+  newer than the latest `<!-- agent:refinement-validation-pass -->` (or
+  deprecated `<!-- agent:validation-pass -->`) comment.
 - Any comment not authored by the validator is newer than the latest
-  `<!-- agent:validation-pass -->` comment.
+  `<!-- agent:refinement-validation-pass -->` (or deprecated
+  `<!-- agent:validation-pass -->`) comment.
 
 Retrieve `lastEditedAt` via GraphQL; the REST-backed `gh issue view` does not
 expose it:
@@ -306,12 +328,14 @@ gh api graphql -f query='
 
 To guarantee the refine/reject cycle terminates:
 
-1. `backlog-refinement` must read the latest comment whose marker begins with
-  `<!-- agent:validation-fail` and explicitly address every gap it cites. It may
+1. `refinement` must read the latest comment whose marker begins with
+  `<!-- agent:refinement-validation-fail` (or deprecated
+  `<!-- agent:validation-fail`) and explicitly address every gap it cites. It may
   not declare an item ready while any cited gap is unaddressed.
-2. `refinement-validation` counts existing `validation-fail` markers by prefix.
-  On the third rejection it stops rejecting quietly: it applies `blocked`, leaves
-  the item in `Backlog`, and escalates for human input.
+2. `refinement-validation` counts existing `refinement-validation-fail` markers
+  (including deprecated `validation-fail` markers) by prefix. On the third
+  rejection it stops rejecting quietly: it applies `blocked`, leaves the item in
+  `Backlog`, and escalates for human input.
 3. Once the count reaches 3, both stages skip the item entirely in sweep mode,
   via `-label:blocked` and `rejectionCount<3` respectively. Without that, the
   next sweep would simply post a fourth rejection.

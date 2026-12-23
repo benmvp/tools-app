@@ -18,7 +18,7 @@ moves items into `Ready for Planning`, which is what makes that column mean
 
 ## When to use
 
-- After a `/backlog-refinement` run, to gate what it refined.
+- After a `/refinement` run, to gate what it refined.
 - On a specific issue you refined or wrote by hand and want promoted.
 - Before running the speccing skill, so it only consumes validated items.
 
@@ -92,7 +92,8 @@ In sweep mode, process an item when either is true:
 
 - `Status=Backlog`, it has `agent-refined`, it does not have
   `validated-refinement`, and it has fewer than 3 comments whose marker begins
-  with `<!-- agent:validation-fail`. This is the normal promotion path.
+  with `<!-- agent:refinement-validation-fail` (or deprecated
+  `<!-- agent:validation-fail`). This is the normal promotion path.
 - `Status=Ready for Planning` and it is **stale** per the staleness rule in the
   criteria file. This is the regression path: something changed after the item
   was certified.
@@ -126,9 +127,11 @@ issues from other repositories, and note them in the summary.
     - `createdAt` and `lastEditedAt` via GraphQL.
     - Full comment history, oldest to newest.
     - The latest `<!-- agent:planning-brief -->` comment, if any.
-    - Every comment whose marker begins with `<!-- agent:validation-fail`, to get
-      the rejection count. Match by prefix; the marker carries a `round=`
-      attribute, so no comment contains a fixed literal.
+    - Every comment whose marker begins with
+      `<!-- agent:refinement-validation-fail` (or deprecated
+      `<!-- agent:validation-fail`), to get the rejection count. Match by
+      prefix; the marker carries a `round=` attribute, so no comment contains a
+      fixed literal.
 5. Run [codebase verification](#codebase-verification).
 6. Evaluate every criterion, recording a verdict and the evidence behind it.
   Refer to criteria by name, never by position.
@@ -153,8 +156,8 @@ repository. Keep this bounded to two checks:
   does not have, or targeting a file whose responsibility has moved.
 
 Do not extend this into independent feasibility analysis or approach design.
-That is `backlog-refinement`'s job, and duplicating it makes this gate too
-expensive to run often.
+That is `refinement`'s job, and duplicating it makes this gate too expensive to
+run often.
 
 Record each checked claim and its result in the validation comment.
 
@@ -165,7 +168,7 @@ Record each checked claim and its result in the validation comment.
 All criteria met and no external blocker:
 
 1. Post the pass comment from `VALIDATION_REPORT_TEMPLATE.md`, starting with
-  `<!-- agent:validation-pass -->`.
+  `<!-- agent:refinement-validation-pass -->`.
 2. Add `validated-refinement` and `agent-validated-refinement`.
 3. Set `Status` to `Ready for Planning`. If the item is already there (regression
   path), leave it. Leave `Priority` untouched.
@@ -175,8 +178,8 @@ All criteria met and no external blocker:
 Any criterion unmet, and the rejection count is below 3:
 
 1. Post the fail comment, starting with
-  `<!-- agent:validation-fail round=N -->` where `N` is this rejection's 1-based
-  number.
+  `<!-- agent:refinement-validation-fail round=N -->` where `N` is this
+  rejection's 1-based number.
 2. Name every failed criterion, the specific gap, and what would resolve it.
   "Scope is unclear" is not actionable; "scope does not say whether existing
   issues get backfilled" is.
@@ -200,7 +203,7 @@ If this would be the **third** rejection:
 4. Escalate in the run summary: the remaining gaps need human input, and further
   agent refinement will not resolve them.
 
-The `blocked` label keeps `/backlog-refinement` from looping on the item, and the
+The `blocked` label keeps `/refinement` from looping on the item, and the
 rejection count keeps this skill from re-rejecting it. Both are required; the
 label alone would not stop this skill's own sweep.
 
@@ -208,8 +211,9 @@ label alone would not stop this skill's own sweep.
 
 Criteria are met but an unresolved external dependency exists:
 
-1. Post the comment starting with `<!-- agent:validation-blocked -->`, naming the
-  blocker and who or what must resolve it.
+1. Post the comment starting with
+  `<!-- agent:refinement-validation-blocked -->`, naming the blocker and who or
+  what must resolve it.
 2. Add `validated-refinement` and `agent-validated-refinement`. The refinement is
   genuinely valid; only the work is waiting.
 3. Apply `blocked`.

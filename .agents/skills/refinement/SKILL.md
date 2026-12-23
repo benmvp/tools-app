@@ -1,12 +1,12 @@
 ---
-name: backlog-refinement
+name: refinement
 description: |
   Automates backlog triage for benmvp/tools-app in the AI Harness project by
   assessing feasibility, ranking priority, and labeling refined items so
   refinement validation can promote them out of Backlog.
 ---
 
-# Backlog Refinement
+# Refinement
 
 Use this skill to run a structured backlog triage pass for issues in
 `benmvp/tools-app` tracked in the `AI Harness` GitHub Project.
@@ -110,7 +110,8 @@ signal input available.
 Use the HTML markers defined in the criteria file to locate machine-authored
 comments. Never match on comment prose; wording changes, markers do not.
 
-When a comment whose marker begins with `<!-- agent:validation-fail` exists:
+When a comment whose marker begins with `<!-- agent:refinement-validation-fail`
+(or deprecated `<!-- agent:validation-fail`) exists:
 
 1. Take the most recent one and treat every gap it cites as a required input.
 2. Address each gap explicitly in the new Planning Brief.
@@ -123,7 +124,7 @@ When a comment whose marker begins with `<!-- agent:validation-fail` exists:
 
 Closely follow the Planning Brief template file at:
 
-- `.agents/skills/backlog-refinement/PLANNING_BRIEF_TEMPLATE.md`
+- `.agents/skills/refinement/PLANNING_BRIEF_TEMPLATE.md`
 
 Write all refinement output into issue comments only. Do not edit the issue body.
 
