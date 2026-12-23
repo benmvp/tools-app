@@ -86,10 +86,12 @@ item before it proceeds.
 1. Read `.agents/workflow-criteria/DEVELOPMENT_CRITERIA.md`.
 2. Discover project and field IDs.
 3. Find the selected item.
-4. Gather issue context, PR context, and comment history, including any prior
-   `<!-- agent:development-deviation -->` notices.
-5. Read the spec file, the PR diff, and the tests, and evaluate them against
-   each other and the repo.
+4. Gather issue context, PR context (including the current PR head SHA), and
+   comment history, including any prior `<!-- agent:development-deviation -->`
+   notices.
+5. Read the spec file, the PR diff at that head SHA, and the tests, and
+   evaluate them against each other and the repo. Verify repo health without
+   mutating files (`pnpm lint` and `pnpm type-check`; never `pnpm format`).
 6. Evaluate every criterion and record the verdict.
 7. Decide among pass, fail, or external blocker.
 8. Return a compact summary.
@@ -100,21 +102,25 @@ item before it proceeds.
 
 When all criteria pass:
 
-1. Post the pass review comment on the PR using the template in
+1. Recheck the remote PR head SHA against the SHA evaluated in step 4. If the
+   head SHA changed while validation was running, do not promote; re-evaluate
+   against the new head SHA instead.
+2. Post the pass review comment on the PR using the template in
    `VALIDATION_REPORT_TEMPLATE.md`.
-2. Post a confirmation comment on the issue:
+3. Post a confirmation comment on the issue recording the evaluated head SHA:
    ```markdown
-   <!-- agent:development-validation-pass -->
+   <!-- agent:development-validation-pass sha=<head-sha> -->
    ## Implementation validated
 
    - **PR:** #<pr-number>
+   - **Head SHA:** `<head-sha>`
    - **Verdict:** Pass
    - **Status:** Promoted to `Code Review`
    ```
-3. Add `validated-development` and `agent-validated-development` to the issue.
-4. Set `Status` to `Code Review`.
-5. Keep `Priority` unchanged.
-6. Confirm the spec file is still present and current; do not delete it.
+4. Add `validated-development` and `agent-validated-development` to the issue.
+5. Set `Status` to `Code Review`.
+6. Keep `Priority` unchanged.
+7. Confirm the spec file is still present and current; do not delete it.
 
 ### Fail
 

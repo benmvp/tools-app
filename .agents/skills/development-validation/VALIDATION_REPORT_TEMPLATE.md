@@ -1,7 +1,7 @@
 # Development Validation Report
 
 Start every posted report with exactly one outcome marker:
-`<!-- agent:development-validation-pass -->`,
+`<!-- agent:development-validation-pass sha=<head-sha> -->`,
 `<!-- agent:development-validation-fail round=N -->`, or
 `<!-- agent:development-validation-blocked -->`. Circuit-breaker escalations
 use `<!-- agent:development-validation-circuit-breaker -->` instead of an

@@ -84,8 +84,13 @@ final code; it does not trust a producer comment claiming docs were updated.
 
 ### Repo health
 
-`pnpm format`, `pnpm lint`, and `pnpm type-check` (per `/check-repo`) pass
-cleanly on the PR branch.
+Producers run `/check-repo` (`pnpm format`, `pnpm lint`, and `pnpm type-check`)
+before committing so the PR branch is formatted, linted, and type-checked.
+
+Validators must verify repo health without mutating the working tree: run
+`pnpm lint` (which runs `biome check` and verifies both formatting and lint
+rules without writing) and `pnpm type-check`. Validators must not run
+`pnpm format` (which uses `--write`).
 
 ## External blockers
 
@@ -167,23 +172,27 @@ without a newer valid `development-released` marker (an unreleased handoff).
 start, lease renewal, and validation-fail markers that exist. A
 `development-released` marker is valid only when it matches the latest run ID
 and is newer than that run's latest start, renewal, and readiness markers.
-Compare issue-comment timestamps; a validation-fail marker is the issue
-comment, not the PR review comment. This lets producers resume interrupted
-work, finish expired unreleased handoffs, or perform requested rework while
-still respecting `NOT active-development-lease` and preventing validation from
-accepting a completion posted by a superseded run.
+Compare issue comments by `(created_at, comment ID)` (using the numeric comment
+ID to break ties when two comments share the same one-second timestamp); a
+validation-fail marker is the issue comment, not the PR review comment. This
+lets producers resume interrupted work, finish expired unreleased handoffs, or
+perform requested rework while still respecting `NOT active-development-lease`
+and preventing validation from accepting a completion posted by a superseded
+run.
 
-`active-development-lease` is true when the latest `development-started` or
-`development-lease-renewed` comment identifies a run that has no later
-`development-released` comment for that run and the latest claim/renewal is less
-than two hours old. Only the latest unexpired run ID owns the lease. A producer
-posts its unique claim before changing project status or touching the branch,
-then rereads issue comments and proceeds only if its run ID is still the latest
-owner. It renews the lease before each implementation phase and long-running
-check, and verifies ownership again before committing or pushing. If another
-run supersedes it, it stops without publishing or posting readiness. It posts a
-release marker after successful completion, or before an orderly early exit;
-an interrupted run becomes resumable after its lease expires.
+`active-development-lease` is derived from the latest `development-started`
+comment (the owning run ID). It is true when that owning run has no later
+`development-released` comment and its latest `development-started` or matching
+`development-lease-renewed` comment is less than two hours old. Renewals from
+superseded runs are ignored and cannot reclaim ownership. A producer posts its
+unique claim before changing project status or touching the branch, then rereads
+issue comments and proceeds only if its run ID is still the latest owner. It
+confirms ownership before renewing the lease for each implementation phase and
+long-running check, and verifies ownership again before committing or pushing.
+If another run supersedes it, it stops without renewing, publishing, or posting
+readiness. It posts a release marker after successful completion, or before an
+orderly early exit; an interrupted run becomes resumable after its lease
+expires.
 
 Both producers and validators exclude an active lease. The validator also
 requires a `development-released` marker for the latest run ID, newer than that
@@ -203,7 +212,7 @@ locate it without parsing prose.
 | `<!-- agent:development-ready issue=N run=ID -->` | `development` | Records a completed implementation pass ready for validation |
 | `<!-- agent:development-released issue=N run=ID -->` | `development` | Releases the run lease after handoff or an orderly early exit |
 | `<!-- agent:development-deviation -->` | `development` | A material deviation from the spec, recorded for the issue author |
-| `<!-- agent:development-validation-pass -->` | `development-validation` | Implementation passed and item is ready for `Code Review` |
+| `<!-- agent:development-validation-pass sha=<head-sha> -->` | `development-validation` | Implementation passed for the recorded PR head SHA and item is ready for `Code Review` |
 | `<!-- agent:development-validation-fail round=N -->` | `development-validation` | Implementation failed; `N` is the 1-based rejection count |
 | `<!-- agent:development-validation-blocked -->` | `development-validation` | External blocker found; item promoted or held while waiting |
 | `<!-- agent:development-validation-circuit-breaker -->` | `development-validation` | Rejection threshold reached; human input is required before rework continues |
@@ -256,18 +265,17 @@ spec changes after validation.
 `stale-development` is a derived predicate evaluated from the staleness rules
 below; it is not a GitHub label or literal query filter.
 
-A validated item is stale when either is true:
+A validated item is stale when any of the following is true:
 
 - The item has `validated-development` but no
-  `<!-- agent:development-validation-pass -->` comment exists. This includes
-  items promoted while an external blocker remains unresolved; after `blocked`
-  is cleared, the validator must re-check them.
-- The spec file has changed since the latest
-  `<!-- agent:development-validation-pass -->` comment.
-- The PR has new code or docs commits since the latest
-  `<!-- agent:development-validation-pass -->` comment.
+  `<!-- agent:development-validation-pass` comment with a recorded `sha=`
+  exists. This includes items promoted while an external blocker remains
+  unresolved; after `blocked` is cleared, the validator must re-check them.
+- The current PR head SHA does not match the `sha=<head-sha>` recorded in the
+  latest `<!-- agent:development-validation-pass` comment (covering any code,
+  docs, or spec commits pushed during or after validation).
 - Any comment not authored by the validator is newer than the latest pass
-  comment.
+  comment (ordered by `(created_at, comment ID)`).
 
 ## Rejection loop protection
 

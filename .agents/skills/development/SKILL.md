@@ -86,11 +86,11 @@ qualify, pick the one with the highest `Priority` value, then the oldest
     (created by `/spec`); do not create a new branch or a new PR. The linked PR
     may already be ready for review after a prior implementation pass; do not
     require it to be a draft or change its draft state during rework.
-7. Renew the lease with
-    `<!-- agent:development-lease-renewed issue=N run=ID -->` before each
-    implementation phase and long-running check. Confirm this run still owns
-    the latest lease before modifying the branch and before publishing changes.
-    If another run supersedes it, stop without committing, pushing, or posting
+7. Confirm this run still owns the latest `development-started` lease before
+    posting `<!-- agent:development-lease-renewed issue=N run=ID -->` for each
+    implementation phase and long-running check, and confirm ownership again
+    before modifying the branch or publishing changes. If another run
+    supersedes it, stop without renewing, committing, pushing, or posting
     readiness.
 8. Implement each phase in the spec's implementation plan, in order.
 9. If the actual implementation must diverge from the spec (a scope, behavior,
