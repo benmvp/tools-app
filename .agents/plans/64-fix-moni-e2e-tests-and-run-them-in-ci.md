@@ -8,7 +8,7 @@
 ## Scope
 
 - **In scope:**
-  - Run the Moni production build and desktop Firefox Playwright suite, then classify and fix or document every failure.
+  - Run the Moni production build and desktop Firefox Playwright suite, then classify and repair every failure. Do not skip or delete coverage to make the suite pass.
   - Update stale selectors and expectations in `apps/moni/tests/e2e/`, including navigation, keyboard, command-menu, accessibility, SEO, and calculator coverage where behavior is incorrect.
   - Preserve desktop-only Firefox coverage and keep mobile-only suites excluded from the new CI gate.
   - Build Moni for production testing in CI and download or reuse the build for a dependent Moni desktop E2E job.
@@ -28,6 +28,7 @@
   - The desktop CI target is the existing `firefox-desktop` project.
   - CI changes belong in `.github/workflows/ci.yml` and must run only after successful builds and quality checks.
 - **Dependency constraints:** Internal dependencies are the existing Moni build, Playwright configuration, test files, and root CI workflow. No external service or secret is required.
+- **Merge order:** [PR #57](https://github.com/benmvp/tools-app/pull/57) is open and changes `apps/moni/playwright.config.ts`, `apps/moni/README.md`, `apps/moni/TESTING.md`, and `apps/moni/specs/current-state.md`, and deletes `apps/moni/tests/e2e/mobile.spec.ts`. Merge it first, then bring this branch up to date with `origin/main` before Phase 1. If it is still open, run only `--project=firefox-desktop`, leave the mobile files alone, and expect to resolve conflicts in those files.
 - **Human decisions required:** No external scope decision is identified. Any failure that cannot be classified from the test and current product behavior should be reported rather than silently waived.
 
 ## Codebase touchpoints
@@ -37,6 +38,9 @@
   - `apps/moni/playwright.config.ts`
   - `apps/moni/tests/e2e/*.spec.ts`
   - `.github/workflows/ci.yml`
+  - `apps/moni/specs/current-state.md`
+  - `apps/moni/TESTING.md`
+  - `apps/moni/README.md`
 - **Relevant routes or modules:**
   - Moni calculator routes and the shared navigation/command-menu components exercised by the Playwright suite.
 - **Known integration points:**
@@ -47,13 +51,14 @@
 ## Implementation plan
 
 1. **Phase 1: Baseline and classify**
-   - Run `pnpm build:test` and `pnpm test:e2e --project=firefox-desktop` from `apps/moni`.
+   - Run `pnpm build:test` and `pnpm test:e2e --project=firefox-desktop --trace on` from `apps/moni`. The flag is needed because the config's `retries: 0` with `trace: "on-first-retry"` records no traces.
    - Capture all failing test titles, stacks, and traces/screenshots.
    - Classify each failure as a stale selector/expectation, environment/configuration issue, or product regression.
    - Done when every failure has an attributable category and an implementation target.
 2. **Phase 2: Repair desktop tests**
    - Replace stale Codemata-oriented expectations and selectors with assertions against current Moni tools, routes, calculator inputs, command-menu results, and keyboard behavior.
    - Preserve representative navigation, keyboard, command-menu, accessibility, SEO, and calculator coverage.
+   - Where a valid existing test exposes a product defect, make the smallest application fix. If it needs more than that, stop and ask on the issue.
    - Done when the `firefox-desktop` project passes against the production build.
 3. **Phase 3: Add Moni CI coverage**
    - Add a Moni production build step/artifact to the CI build stage.
