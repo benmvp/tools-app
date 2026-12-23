@@ -1,6 +1,6 @@
 # Moni Current State
 
-Last Updated: 2026-08-29
+Last Updated: 2026-12-22
 
 ## Purpose
 
@@ -33,6 +33,7 @@ Moni is the financial calculators app in Tools App. It currently includes a Phas
 - A server action exists for simple interest calculations but is currently reserved for future use cases.
 - Tool and category metadata is centralized in lib/tools-data.ts and consumed by dynamic route pages.
 - Financial disclaimer rendering is included in calculator pages.
+- Vercel skips preview and production deployments when only `.md` files changed.
 
 ## Testing and Quality Reality
 
@@ -58,3 +59,5 @@ Moni is the financial calculators app in Tools App. It currently includes a Phas
 - [../tests/e2e/navigation.spec.ts](../tests/e2e/navigation.spec.ts)
 - [moni-spec.md](moni-spec.md)
 - [../../../README.md](../../../README.md)
+- [../vercel.json](../vercel.json)
+- [../../../scripts/vercel-ignore-build.mjs](../../../scripts/vercel-ignore-build.mjs)

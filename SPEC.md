@@ -1449,6 +1449,7 @@ Social media preview images generated dynamically using **@vercel/og**:
 
 - Automatic deployments from GitHub main branch
 - Preview deployments for all PRs
+- Markdown-only changes skip deployments (see [README](README.md#deployments))
 - Custom domains per app (codemata./moni./convertly.benmvp.com)
 - Environment variables managed in Vercel dashboard
 - ISR support with 24-hour revalidation

@@ -414,10 +414,12 @@ CI runs on all PRs and pushes to `main` via `.github/workflows/ci.yml` with a hy
 
 **Preview Deployments:**
 
-- Every Git push creates a unique preview URL
+- Every Git push creates a unique preview URL, unless the branch only changes Markdown
 - AI content generated on-demand (first request)
 - Cached for 24 hours after first visit
 - Ideal for testing before production
+
+**Markdown-only changes** skip both preview and production deployments. See [Deployments](../../README.md#deployments).
 
 ### Environment Variables (Vercel Dashboard)
 
