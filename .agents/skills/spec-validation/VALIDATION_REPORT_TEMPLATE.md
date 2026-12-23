@@ -13,6 +13,10 @@ updates, then post the matching `spec-validation-fail-settled` issue marker.
 ## Decision
 
 - **Status:** Pass / Fail / Blocked
+- **Draft PR:** #<pr-number>
+- **Evaluated SHA:** `<full-head-sha>`
+- **Closed rejection:** <issue-comment-id-or-none>
+- **Closed question:** <issue-comment-id-or-none>
 - **Criteria verdict:**
 
 ## Summary

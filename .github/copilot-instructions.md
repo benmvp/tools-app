@@ -10,6 +10,15 @@ Tools App is a **pnpm monorepo** (Turborepo) with three independent Next.js 15 a
 
 **Current Status:** Phase 10.4 complete - Codemata has 23 tools (8 formatters + 6 minifiers + 7 validators + 5 encoders + 1 generator + 1 viewer) with full AI content generation and dynamic OpenGraph images for social media. Tools are sorted alphabetically within categories for easy navigation.
 
+## AI Harness workflow concurrency
+
+The operator must run only one AI Harness workflow agent at a time across the
+project, including producer, validator, sweep, directed, and recovery runs.
+Wait for the current run to finish or stop before starting another. This is an
+operational prerequisite, not an automatically enforced lock; do not assume it
+prevents human edits or pushes. Existing per-item leases and revision checks
+still apply.
+
 ## Architecture Principles
 
 ### 1. Server Actions for All Transformations

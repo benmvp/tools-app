@@ -13,6 +13,10 @@ Two skills reference this file:
 
 Neither skill may restate or fork these criteria. Change them here only.
 
+The operator-enforced single-agent prerequisite for all AI Harness stages is
+defined in `.github/copilot-instructions.md#ai-harness-workflow-concurrency`.
+The development lease below remains required.
+
 ## Column ownership
 
 The board alternates between active columns, where work happens, and readiness

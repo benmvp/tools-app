@@ -57,9 +57,9 @@ In sweep mode, process an item when either is true:
 
 - A recorded `validation-transition-pending` failure needs idempotent recovery. This recovery only completes the already-recorded PR review, status, label, and settled-marker updates; it never re-evaluates the spec and takes precedence over `blocked`.
 - `Status=Planning`, it has `agent-specced` and no `validated-spec`, and `rework-pending`, `spec-question-pending`, and `validation-transition-pending` are all false; the rejection threshold has not been reached.
-- `Status="Ready for Development"` and it is `stale-spec` according to the staleness rules in `SPEC_CRITERIA.md`
+- `Status="Ready for Development"`, it is `stale-spec` according to `SPEC_CRITERIA.md`, no rework, question, or transition is pending, and the rejection threshold has not been reached.
 
-Never evaluate a `rework-pending` or `spec-question-pending` item, even when asked for it by number. Report it as awaiting `/spec` rework. An explicit issue-number invocation may bypass the rejection threshold only after a valid `spec-ready` handoff and after `blocked` is cleared.
+Never evaluate a `rework-pending` or `spec-question-pending` item, even when asked for it by number. Report it as awaiting `/spec` rework. A directed run may recover a pending transition even while blocked; a fresh evaluation may bypass the rejection threshold only under the `directed-retry-approved` rules in `SPEC_CRITERIA.md`.
 
 This skill must work from issue-backed project items only. It does not infer work from PRs or branch names. Always skip non-issue or draft items and note them as skipped.
 
@@ -71,11 +71,11 @@ Exclude `blocked` items from normal sweep selection. A human may clear the label
 
 1. Read `.agents/workflow-criteria/SPEC_CRITERIA.md`.
 2. Discover project and field IDs.
-3. Find the selected item. If it has `validation-transition-pending`, do not read/evaluate the spec again. Read the recorded failure payload, check whether the matching PR fail review already exists at the recorded SHA (post it only if missing), idempotently apply its planned status and label updates, then post the matching settled marker. Return a recovery summary.
+3. Find the selected item. If it has `validation-transition-pending`, do not read/evaluate the spec again. Verify the failure and any settlement record are trusted, the recorded PR is linked to the issue, and the recorded SHA belongs to that PR as required by `SPEC_CRITERIA.md`. If verification fails, stop for human review. Otherwise read the recorded failure payload, check whether the matching PR fail review already exists at the recorded SHA (post it only if missing), idempotently apply its planned status and label updates, then post the matching settled marker. Return a recovery summary.
 4. Gather issue context, PR context, and comment history.
-5. Read the spec file and evaluate it against the issue and repo. For rework, verify the latest `spec-ready` marker identifies the current issue, linked PR, current full PR head SHA, and latest rejection/question comment IDs; verify its author has repository `write`, `maintain`, or `admin` permission (or is the repository owner), and verify the new head descends from the evaluated failure revision. When it cites a question, verify a later answer from the repository owner or an authorized maintainer exists before the handoff.
+5. Capture the full linked PR head SHA and read the spec file at that exact revision. For unresolved rework, verify the latest `spec-ready` marker identifies the current issue, linked PR, captured SHA, and latest unresolved rejection/question IDs; verify its author has repository `write`, `maintain`, or `admin` permission (or is the repository owner). If it cites a rejection, verify the head is a different descendant of the evaluated failure revision; question-only rework has no ancestry check. When it cites a question, verify a later answer from the repository owner or an authorized maintainer exists before the handoff.
 6. Evaluate every criterion and record the verdict.
-7. Decide among pass, fail, or external blocker.
+7. Decide among pass, fail, or external blocker. Recheck that the live PR head still equals the evaluated SHA before publishing the verdict and again before adding the gate label or changing status. If it changed, stop without promotion and reselect on a later run.
 8. Return a compact summary.
 
 ## Outcome paths
@@ -92,6 +92,9 @@ When all criteria pass:
    ## Spec validated
 
    - **Draft PR:** #<pr-number>
+   - **Evaluated SHA:** `<full-head-sha>`
+   - **Closed rejection:** <issue-comment-id-or-none>
+   - **Closed question:** <issue-comment-id-or-none>
    - **Verdict:** Pass
    - **Status:** Promoted to `Ready for Development`
    ```
@@ -101,7 +104,7 @@ When all criteria pass:
 
 ### Fail
 
-Any criterion unmet below the threshold:
+Any criterion unmet in an eligible evaluation, including a directed evaluation at or above the threshold:
 
 1. Record the rejection on the issue **before** changing project status or labels. Use one issue comment beginning with `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->`, where `SHA` is the evaluated PR head. Include the failed criteria, the resolution for each, and the circuit-breaker marker for the second or later rejection. This is the recovery payload and immediately prevents another validation run on that revision.
 2. Post a fail review comment on the draft PR beginning with the same marker. Name every failed criterion and what would resolve it.
@@ -129,7 +132,7 @@ The failure path above also applies the circuit breaker. Its single issue commen
 
 Criteria are met but a dependency on a human or external system remains unresolved:
 
-1. Post `<!-- agent:spec-validation-blocked -->` on the PR and the issue.
+1. Post `<!-- agent:spec-validation-blocked -->` on the PR and the issue. The trusted issue record states that all criteria were met and includes the linked PR, evaluated full SHA, and closed rejection and question IDs (or `none`), just like a pass.
 2. Add `validated-spec` and `agent-validated-spec`.
 3. Apply `blocked`.
 4. Set `Status` to `Ready for Development`.

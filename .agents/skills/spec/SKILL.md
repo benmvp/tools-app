@@ -108,13 +108,13 @@ The issue remains the canonical tracker. The PR is the review artifact for the s
 Reuse the issue's existing branch and draft PR. Do not create new ones, and leave `Status` in `Planning`.
 
 1. Record the original branch and verify the working tree is clean. Fetch and check out the linked PR branch without resetting any existing local commits. If a previous interrupted run left a local WIP commit on that branch, inspect and continue it.
-2. Read the latest rejection issue comment (a marker beginning with `<!-- agent:spec-validation-fail` or the legacy standalone `<!-- agent:spec-validation-circuit-breaker -->`), the associated failing PR review and its inline comments (`gh api repos/benmvp/tools-app/pulls/<pr-number>/reviews` and `.../comments`), the latest `spec-open-question`, and any later answer from the repository owner or a user with verified `write`, `maintain`, or `admin` permission.
+2. Read the latest unresolved rejection issue comment using the trusted exact-marker matcher in `SPEC_CRITERIA.md`, its associated failing PR review and inline comments (`gh api repos/benmvp/tools-app/pulls/<pr-number>/reviews` and `.../comments`), the latest unresolved `spec-open-question`, and any later answer from the repository owner or a user with verified `write`, `maintain`, or `admin` permission. Either trigger may be absent.
 3. Revise the spec to address every cited gap, checking claims against current `origin/main`.
 4. If a gap needs a human decision or the latest scope question has not been answered, follow [Open question handling](#open-question-handling) and stop without posting `spec-ready`.
-5. Commit with `[skip ci]` and push to the same branch, using `gh stack push` if it is stack-managed. Verify that the pushed head descends from the revision evaluated by the latest rejection.
+5. Commit with `[skip ci]` and push to the same branch, using `gh stack push` if it is stack-managed. If a rejection exists, verify that the pushed head is a different commit descended from its evaluated revision. For question-only rework there is no failure ancestry check.
 6. Verify the GitHub identity used to post the handoff has repository `write`, `maintain`, or `admin` permission (the repository owner is accepted). Post this issue comment only after every cited gap and answered question is reflected in the spec, and the live PR head equals the full SHA in the marker:
    ```markdown
-   <!-- agent:spec-ready issue=<number> pr=<pr-number> sha=<full-head-sha> fail=<latest-rejection-comment-id-or-none> question=<latest-question-comment-id-or-none> -->
+   <!-- agent:spec-ready issue=<number> pr=<pr-number> sha=<full-head-sha> fail=<latest-unresolved-rejection-id-or-none> question=<latest-unresolved-question-id-or-none> -->
    ## Spec reworked
 
    - **Draft PR:** #<pr-number>
