@@ -1,3 +1,5 @@
 {
-	"extends": ["../config/biome/package.json"]
+	"root": false,
+	"extends": ["../config/biome/package.json"],
+	"vcs": { "root": "../.." }
 }

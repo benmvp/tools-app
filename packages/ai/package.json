@@ -8,6 +8,7 @@
 	"scripts": {
 		"lint": "biome check .",
 		"format": "biome format --write .",
+		"format:check": "biome format .",
 		"type-check": "tsc --noEmit",
 		"test": "vitest run",
 		"test:watch": "vitest watch"
@@ -21,7 +22,7 @@
 		"react": "^19.0.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^1.9.4",
+		"@biomejs/biome": "^2.6.12",
 		"@repo/config": "workspace:*",
 		"@types/node": "^22.10.6",
 		"@types/react": "^19.0.6",

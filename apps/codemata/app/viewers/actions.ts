@@ -75,7 +75,7 @@ function sanitizeStyleValue(styleValue: string): string | undefined {
 		}
 
 		const validator = STYLE_VALIDATORS[property];
-		if (!validator || !validator(value)) {
+		if (!validator?.(value)) {
 			continue;
 		}
 

@@ -33,7 +33,6 @@ Tools App is a suite of three web applications providing free, high-quality deve
 ### Applications
 
 1. **Codemata** (codemata.benmvp.com) - Developer tools for code transformation
-
    - Code formatters (8 languages/formats)
    - Code minifiers (6 languages/formats)
    - Encoders/decoders (5 tools: JWT, Base64, URL, HTML Entity, JS String)
@@ -43,7 +42,6 @@ Tools App is a suite of three web applications providing free, high-quality deve
    - Future: More generators, viewers, converters, AI tools
 
 2. **Moni** (moni.benmvp.com) - Financial calculators and planning tools
-
    - Savings & investment calculators
    - Debt management tools
    - Retirement planning calculators
@@ -280,13 +278,14 @@ packages:
 
 Each app uses two ports: one for development (`pnpm dev`) and one for production builds (`pnpm build:test && pnpm start`) used in E2E testing and Lighthouse CI.
 
-| App        | Dev Server     | Production Build | Live Domain            |
-| ---------- | -------------- | ---------------- | ---------------------- |
-| Codemata   | `localhost:3001` | `localhost:3333` | codemata.benmvp.com    |
-| Moni       | `localhost:3002` | `localhost:3334` | moni.benmvp.com        |
-| Convertly  | `localhost:3003` | `localhost:3335` | convertly.benmvp.com   |
+| App       | Dev Server       | Production Build | Live Domain          |
+| --------- | ---------------- | ---------------- | -------------------- |
+| Codemata  | `localhost:3001` | `localhost:3333` | codemata.benmvp.com  |
+| Moni      | `localhost:3002` | `localhost:3334` | moni.benmvp.com      |
+| Convertly | `localhost:3003` | `localhost:3335` | convertly.benmvp.com |
 
 **Why Two Ports?**
+
 - Dev server includes hot reloading, debug output
 - Production build tests actual deployed behavior (optimized bundles, ISR, etc.)
 - E2E tests run against production build to catch production-specific issues
@@ -301,6 +300,7 @@ Each app uses two ports: one for development (`pnpm dev`) and one for production
 The monorepo now includes **four shared packages** extracted from Codemata patterns, ready for use by all apps (Codemata, Convertly, Moni).
 
 **Extraction Rationale:**
+
 - Moni and Convertly are planned next
 - Shared configs eliminate 50-75% duplication in tooling setup
 - AI system is domain-agnostic and proven
@@ -313,6 +313,7 @@ The monorepo now includes **four shared packages** extracted from Codemata patte
 **Purpose:** Single source of truth for TypeScript, Biome, and Vitest configurations.
 
 **Contents:**
+
 - `typescript/base.json` - ES2022, strict mode, bundler resolution
 - `typescript/nextjs.json` - Next.js-specific compiler options
 - `typescript/package.json` - React package configs (no rootDir/outDir)
@@ -324,12 +325,14 @@ The monorepo now includes **four shared packages** extracted from Codemata patte
 - `vitest/nextjs.ts` - Next.js config function
 
 **Benefits:**
+
 - 50-75% reduction in config file sizes across monorepo
 - New apps can extend configs with 3-5 lines per file
 - Consistent tooling behavior across all apps/packages
 - Single place to update compiler/linter settings
 
 **Usage:**
+
 ```json
 // tsconfig.json
 { "extends": "@repo/config/typescript/nextjs" }
@@ -347,6 +350,7 @@ export default nextjsConfig(__dirname)
 **Purpose:** AI content generation system using Gemini 2.0 Flash.
 
 **Contents:**
+
 - `client.ts` - Google Gemini API client configuration
 - `schema.ts` - Zod schemas for AI response validation
 - `prompts.ts` - System prompts (adaptable per app domain)
@@ -362,6 +366,7 @@ export default nextjsConfig(__dirname)
 **Purpose:** Shared types and utility functions.
 
 **Contents:**
+
 - `types.ts` - Shared TypeScript types (ToolType, etc.)
 - `utils.ts` - `cn()` class name utility, environment detection
 - `recent-tools.ts` - Recent tools tracking logic
@@ -373,6 +378,7 @@ export default nextjsConfig(__dirname)
 **Purpose:** Shared UI components and patterns.
 
 **Contents:**
+
 - `JsonLd.tsx` - JSON-LD structured data component
 - Shared UI utilities and helpers
 
@@ -387,11 +393,13 @@ The following remain in `apps/codemata/` as they are tool-specific and not neede
 #### 1. Layout Components (App-Specific)
 
 **Why not shared:**
+
 - Each app has unique branding (Codemata blue, Convertly purple, Moni green)
 - Different navigation structures (code categories vs converter categories vs calculator categories)
 - App-specific features (command menu shortcuts, recent tools)
 
 **Codemata components:**
+
 - `Header` - Top navigation with logo, menu, command menu trigger, theme toggle
 - `Footer` - Simple footer with copyright and links
 - `NavigationList` - Sidebar navigation with category grouping
@@ -399,6 +407,7 @@ The following remain in `apps/codemata/` as they are tool-specific and not neede
 #### 2. Tool/Category Architecture (Pattern to Replicate)
 
 **Codemata's `lib/tools-data.ts` pattern:**
+
 ```typescript
 // Category-driven architecture with nested tools
 export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
@@ -416,6 +425,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ```
 
 **Benefits:**
+
 - Auto-generates navigation, home page, sitemap, search index
 - Type-safe tool registry with category-specific extensions
 - Single source of truth for all tool metadata
@@ -425,6 +435,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 #### 3. Metadata & SEO Helpers (Pattern to Replicate)
 
 **Codemata's `lib/metadata-helpers.ts` pattern:**
+
 - `getTitleSuffix()` - Append site name to page titles
 - `ensureAbsoluteUrl()` - Convert relative URLs to absolute for OG tags
 - `generateMetadata()` - Standard metadata generation
@@ -445,6 +456,7 @@ These are **highly specialized** for Codemata's code transformation workflows an
 ### Building New Apps (Convertly/Moni)
 
 **What's Ready to Use:**
+
 - ✅ @repo/config - Extend configs with 3-5 lines per file
 - ✅ @repo/ai - Generate tool content with different prompts
 - ✅ @repo/shared - Shared types and utilities
@@ -452,6 +464,7 @@ These are **highly specialized** for Codemata's code transformation workflows an
 - ✅ Testing infrastructure - Vitest, Playwright, Lighthouse patterns
 
 **What to Replicate from Codemata:**
+
 - Category-driven tool registry pattern (`lib/tools-data.ts`)
 - Metadata helpers pattern (`lib/metadata-helpers.ts`)
 - Page structure (`app/[category]/[slug]/page.tsx`)
@@ -459,14 +472,16 @@ These are **highly specialized** for Codemata's code transformation workflows an
 - AI content sections (adapted for converter/calculator context)
 
 **Strategy:**
+
 1. **Start with Phase 0** - Set up app skeleton with ONE tool
 2. **Validate infrastructure** - Config extends, AI generation, deployment
 3. **Rapid expansion** - Add 10+ tools using proven patterns
 4. **Extract on pain** - Only create new shared packages when duplication hurts
-4. **Extract cautiously** - Only truly shared, stable patterns
-5. **Prefer colocated code** - Keep app-specific logic in apps
+5. **Extract cautiously** - Only truly shared, stable patterns
+6. **Prefer colocated code** - Keep app-specific logic in apps
 
 **Example extraction:**
+
 ```bash
 # When AI system is duplicated across 2-3 apps:
 mkdir -p packages/ai/src
@@ -478,6 +493,7 @@ cp apps/codemata/lib/ai/* packages/ai/src/
 ### Workspace Configuration
 
 **Current `pnpm-workspace.yaml`:**
+
 ```yaml
 packages:
   - 'apps/*'
@@ -485,6 +501,7 @@ packages:
 ```
 
 **Future shared packages** (when extracted):
+
 - `@repo/ai` - AI content generation
 - `@repo/utils` - Common utilities
 - `@repo/config` - Shared configs (tsconfig, eslint, etc.)
@@ -494,6 +511,7 @@ packages:
 ### Shared Configuration Packages (Priority)
 
 Configuration packages should be extracted **earlier than code** because they:
+
 - Eliminate config duplication without coupling app logic
 - Make tooling updates atomic across all apps
 - Work seamlessly with Turborepo's workspace detection
@@ -501,6 +519,7 @@ Configuration packages should be extracted **earlier than code** because they:
 **Recommended packages:**
 
 **`packages/typescript-config/`**
+
 ```json
 // packages/typescript-config/base.json
 {
@@ -536,6 +555,7 @@ Configuration packages should be extracted **earlier than code** because they:
 ```
 
 **Usage in apps:**
+
 ```json
 // apps/codemata/tsconfig.json
 {
@@ -547,6 +567,7 @@ Configuration packages should be extracted **earlier than code** because they:
 ```
 
 **`packages/biome-config/`**
+
 ```json
 // packages/biome-config/biome.json
 {
@@ -568,6 +589,7 @@ Configuration packages should be extracted **earlier than code** because they:
 ```
 
 **Usage in apps:**
+
 ```json
 // apps/codemata/biome.json
 {
@@ -576,6 +598,7 @@ Configuration packages should be extracted **earlier than code** because they:
 ```
 
 **Benefits:**
+
 - Single source of truth for linting/formatting
 - Update once, applies to all apps
 - Turborepo automatically detects config changes and reruns affected tests
@@ -604,6 +627,7 @@ The AI Content System uses Google Gemini to generate high-quality, SEO-optimized
 The system uses a **convention-based approach** with automatic environment detection. No configuration needed for typical scenarios - just set `GOOGLE_API_KEY` and everything works:
 
 **Production Builds (`VERCEL_ENV=production`):**
+
 - Pre-render ALL pages with AI content during build
 - Ensures search engine crawlers get instant, fully-rendered pages
 - Optimal SEO performance with fast initial loads
@@ -611,6 +635,7 @@ The system uses a **convention-based approach** with automatic environment detec
 - Link prefetching enabled for instant navigation
 
 **Preview Builds (`VERCEL_ENV=preview`):**
+
 - No pre-rendering - pages generated on first request (saves API costs)
 - AI generation on-demand for visited pages only
 - Link prefetching disabled (prevents automatic generation)
@@ -618,6 +643,7 @@ The system uses a **convention-based approach** with automatic environment detec
 - Good for testing without incurring full build costs
 
 **Local Development (`next dev`):**
+
 - No pre-rendering (development mode)
 - AI generation DISABLED automatically (no `VERCEL_ENV` set)
 - Preserves API quota during hot-reload cycles
@@ -625,6 +651,7 @@ The system uses a **convention-based approach** with automatic environment detec
 - **Enable AI:** Set `VERCEL_ENV=preview` + `NEXT_PUBLIC_VERCEL_ENV=preview` to test AI locally
 
 **Local Production Builds (`next build` without `VERCEL_ENV`):**
+
 - Pre-renders all pages (NODE_ENV=production)
 - AI generation ENABLED by default (full production behavior)
 - Link prefetching enabled
@@ -632,6 +659,7 @@ The system uses a **convention-based approach** with automatic environment detec
 - Note: Setting `VERCEL_ENV="production"` is unnecessary - `next build` already defaults to production mode
 
 **Environment Detection Logic:**
+
 ```typescript
 // Pre-rendering decision (independent of AI)
 function getEnvironmentMode(): 'development' | 'preview' | 'production' {
@@ -652,6 +680,7 @@ function shouldGenerateAI(): boolean {
 
 ```
 Production Build (VERCEL_ENV=production or NODE_ENV=production):
+
 1. Next.js pre-renders all tool pages
 2. For each page: Call Gemini API for content
 3. Generate complete HTML with AI content
@@ -661,6 +690,7 @@ Production Build (VERCEL_ENV=production or NODE_ENV=production):
 7. Link prefetching enabled
 
 Preview Build (VERCEL_ENV=preview):
+
 1. Next.js builds without pre-rendering
 2. Deploy to Vercel
 3. First request: Generate AI content on-demand
@@ -669,12 +699,14 @@ Preview Build (VERCEL_ENV=preview):
 6. Link prefetching disabled (saves API costs)
 
 Local Dev (next dev):
+
 1. No pre-rendering
 2. AI generation skipped (mode=disabled)
 3. Pages load without AI content
 4. Tool functionality works perfectly
 
 Local Production Build (next build, no VERCEL_ENV):
+
 1. Pre-renders all pages (environment=production)
 2. AI generation enabled by default
 3. Full production behavior
@@ -682,6 +714,7 @@ Local Production Build (next build, no VERCEL_ENV):
 5. Pages work perfectly without AI (graceful degradation)
 
 Runtime (ISR - After 24 Hours):
+
 1. User requests page with stale cache
 2. Return cached version immediately
 3. Background: Trigger revalidation
@@ -690,16 +723,18 @@ Runtime (ISR - After 24 Hours):
 6. If API fails: Keep existing cached content
 
 Error Handling:
+
 1. If AI generation fails, page still works
 2. Tool functionality always available
 3. Content sections gracefully hidden if unavailable
 4. No broken pages or build failures
 
 Manual Regeneration:
+
 1. Run `pnpm regenerate-ai` script
 2. Trigger on-demand revalidation for all pages
 3. Fresh content generated for selected tools
-```
+````
 
 ### Environment Variables
 
@@ -734,7 +769,7 @@ DISABLE_AI="true"
 # - Automatically pre-renders all pages
 # - Enables AI generation by default
 # - No VERCEL_ENV="production" needed
-```
+````
 
 ### Gemini API Configuration
 
@@ -764,6 +799,7 @@ const model = genAI.getGenerativeModel({
 Each app maintains **separate API keys and accounts** for isolation, clean analytics, and independent monetization.
 
 **Rationale:**
+
 - **Isolation:** One app's API issues don't affect others
 - **Clean Analytics:** Separate Google Analytics properties for accurate traffic tracking
 - **Independent Monetization:** Dedicated AdSense accounts (or sub-accounts) per app
@@ -773,6 +809,7 @@ Each app maintains **separate API keys and accounts** for isolation, clean analy
 **Per-App Environment Variables:**
 
 **Codemata (`apps/codemata/`):**
+
 ```bash
 GOOGLE_API_KEY=<codemata-specific-key>
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX  # Codemata GA4 property
@@ -780,6 +817,7 @@ NEXT_PUBLIC_ADSENSE_ID=ca-pub-XXXXXXXXXXXX  # Codemata AdSense
 ```
 
 **Convertly (`apps/convertly/`):**
+
 ```bash
 GOOGLE_API_KEY=<convertly-specific-key>
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-YYYYYYYYYY  # Convertly GA4 property
@@ -787,6 +825,7 @@ NEXT_PUBLIC_ADSENSE_ID=ca-pub-YYYYYYYYYYYY  # Convertly AdSense
 ```
 
 **Moni (`apps/moni/`):**
+
 ```bash
 GOOGLE_API_KEY=<moni-specific-key>
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-ZZZZZZZZZZ  # Moni GA4 property
@@ -794,6 +833,7 @@ NEXT_PUBLIC_ADSENSE_ID=ca-pub-ZZZZZZZZZZZZ  # Moni AdSense
 ```
 
 **Implementation:**
+
 - Vercel project per app with dedicated environment variables
 - Each app's `.env.local` contains app-specific keys for development
 - Google Analytics dashboard has separate properties for each app
@@ -801,6 +841,7 @@ NEXT_PUBLIC_ADSENSE_ID=ca-pub-ZZZZZZZZZZZZ  # Moni AdSense
 - Gemini API usage tracked separately (or shared key with usage attribution)
 
 **Benefits:**
+
 - Analytics dashboards show clean, app-specific metrics
 - Financial tracking clear for each app's profitability
 - API rate limits hit on per-app basis (one app's spike doesn't affect others)
@@ -1217,11 +1258,11 @@ Each application has its own detailed specification file. This section provides 
 
 ### Overview
 
-| App | Domain | Status | Purpose | Tools | Spec File |
-|-----|--------|--------|---------|-------|----------|
-| **Codemata** | codemata.benmvp.com | ✅ **LIVE** (Phase 10.4) | Code transformation tools for developers | 26 tools (formatters, minifiers, encoders, validators, generators, viewers) | [apps/codemata/specs/codemata-spec.md](apps/codemata/specs/codemata-spec.md) |
-| **Convertly** | convertly.benmvp.com | 🚧 **PLANNED** | Unit & format conversion tools | 32+ planned converters (recipe, measurement, health, time, travel) | [apps/convertly/specs/convertly-spec.md](apps/convertly/specs/convertly-spec.md) |
-| **Moni** | moni.benmvp.com | 🚧 **PLANNED** | Financial calculators & planning tools | 30+ planned calculators (savings, debt, mortgage, budgeting) | [apps/moni/specs/moni-spec.md](apps/moni/specs/moni-spec.md) |
+| App           | Domain               | Status                   | Purpose                                  | Tools                                                                       | Spec File                                                                        |
+| ------------- | -------------------- | ------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Codemata**  | codemata.benmvp.com  | ✅ **LIVE** (Phase 10.4) | Code transformation tools for developers | 26 tools (formatters, minifiers, encoders, validators, generators, viewers) | [apps/codemata/specs/codemata-spec.md](apps/codemata/specs/codemata-spec.md)     |
+| **Convertly** | convertly.benmvp.com | 🚧 **PLANNED**           | Unit & format conversion tools           | 32+ planned converters (recipe, measurement, health, time, travel)          | [apps/convertly/specs/convertly-spec.md](apps/convertly/specs/convertly-spec.md) |
+| **Moni**      | moni.benmvp.com      | 🚧 **PLANNED**           | Financial calculators & planning tools   | 30+ planned calculators (savings, debt, mortgage, budgeting)                | [apps/moni/specs/moni-spec.md](apps/moni/specs/moni-spec.md)                     |
 
 ### Codemata (Developer Tools) \u2705
 
@@ -1230,6 +1271,7 @@ Each application has its own detailed specification file. This section provides 
 **Theme:** Blue (`blue-600`)
 
 **Quick Summary:**
+
 - **8 Formatters** - Beautify code with Prettier/Biome (TypeScript, JSON, CSS, HTML, GraphQL, Markdown, XML, YAML)
 - **6 Minifiers** - Compress code by removing whitespace (JavaScript, CSS, HTML, JSON, SVG, XML)
 - **5 Encoders** - Encode/decode data formats (JWT, Base64, URL, HTML Entity, JS String)
@@ -1238,6 +1280,7 @@ Each application has its own detailed specification file. This section provides 
 - **1 Viewer** - GitHub-flavored Markdown previewer
 
 **Architecture:**
+
 - Server Actions for all transformations (security + bundle size)
 - AI-generated content with ISR (24-hour revalidation)
 - Category-driven tool registry (`lib/tools-data.ts`)
@@ -1246,6 +1289,7 @@ Each application has its own detailed specification file. This section provides 
 
 **Next Priorities:**
 See [codemata-spec.md](apps/codemata/specs/codemata-spec.md#next-priorities) for detailed roadmap. Key categories:
+
 1. Production Validators (ESLint, TypeScript, Lighthouse, Bundle Analyzer)
 2. Advanced Converters (CSS \u2194 SCSS, JSON \u2194 YAML, Markdown \u2194 HTML)
 3. CSS Generators (Gradient, Shadow, Animation, Grid/Flexbox)
@@ -1262,24 +1306,28 @@ See [codemata-spec.md](apps/codemata/specs/codemata-spec.md#next-priorities) for
 **Theme:** Purple (`purple-600`)
 
 **Quick Summary:**
+
 - **Broader audience** - Not dev-specific, appeals to general population (cooking, travel, fitness, shopping)
 - **High-traffic anchor** - Recipe Scaler has exceptional search volume
 - **Not AI-replaceable** - Dedicated converters beat AI chat for speed/convenience
 - **Mobile-first** - Perfect for real-world usage (following recipes, shopping internationally)
 
 **Priority Categories:**
+
 1. **Cooking/Recipe** (2 tools) - Recipe Scaler \u2b50\u2b50\u2b50, Cooking Temperature Converter
 2. **Measurement** (8 tools) - Length, Weight, Volume, Temperature, Area, Pressure, Energy, Speed
 3. **Health/Fitness** (5 tools) - BMI Calculator \u2b50, BMR/TDEE, Body Fat %, Macro Calculator, Running Pace
 4. **International/Travel** (3 tools) - Clothing Size \u2b50, Shoe Size, Paper Size converters
 
 **Architecture:**
+
 - **Client-side calculations** (pure math, no security concerns)
 - Instant conversions with no network latency
 - Lower Vercel compute costs
 - Same AI content system as Codemata (different prompts)
 
 **Phase 1 Plan:**
+
 - Week 1: Foundation (3 simple converters)
 - Week 2: Recipe Scaler anchor \ud83c\udfaf
 - Week 3: High-traffic converters (5 tools)
@@ -1296,18 +1344,21 @@ See [codemata-spec.md](apps/codemata/specs/codemata-spec.md#next-priorities) for
 **Theme:** Green (`green-600`)
 
 **Quick Summary:**
+
 - **High engagement** - Users run multiple scenarios, longer dwell time
 - **Strong monetization** - Financial product affiliate links (credit cards, brokerages, savings accounts)
 - **Accuracy critical** - Users make real financial decisions based on results
 - **Privacy-first** - Client-side calculations keep financial data on user's device
 
 **Priority Categories:**
+
 1. **Savings & Investing** (7 tools) - Compound Interest \u2b50\u2b50\u2b50, FIRE Calculator \u2b50, Retirement, Investment ROI
 2. **Debt Management** (5 tools) - Debt Payoff \u2b50\u2b50\u2b50, Loan Amortization \u2b50\u2b50, Credit Card Payoff
 3. **Real Estate** (6 tools) - Mortgage Calculator \u2b50\u2b50\u2b50, Rent vs Buy \u2b50\u2b50, Affordability
 4. **Budgeting** (2 tools) - 50/30/20 Budget \u2b50\u2b50, Expense Tracker
 
 **Architecture:**
+
 - **Client-side calculations** (complex math, privacy, minimize compute costs)
 - Chart visualizations (recharts library)
 - **Legal disclaimers** on every calculator (\"not financial advice\")
@@ -1315,6 +1366,7 @@ See [codemata-spec.md](apps/codemata/specs/codemata-spec.md#next-priorities) for
 - Same AI system (domain-adapted prompts)
 
 **Critical Considerations:**
+
 - Financial calculations must be 100% accurate
 - Include disclaimers on all pages
 - Test against established calculators (Bankrate, NerdWallet)
@@ -1331,6 +1383,7 @@ All three apps will follow these proven patterns from Codemata:
 ### 1. Tool Registry Architecture
 
 **Category-driven data structure** (`lib/tools-data.ts`):
+
 ```typescript
 export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
   formatters: {
@@ -1347,6 +1400,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ```
 
 **Benefits:**
+
 - Auto-generates navigation from data
 - Single source of truth for all tools
 - Type-safe with TypeScript
@@ -1355,6 +1409,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ### 2. AI Content System
 
 **Hybrid rendering strategy:**
+
 - **Production:** Pre-render all pages with AI content (optimal SEO)
 - **Preview:** On-demand generation (saves API costs)
 - **Development:** AI disabled by default (preserves API quota)
@@ -1364,6 +1419,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ### 3. Dynamic OpenGraph Images
 
 Social media preview images generated dynamically using **@vercel/og**:
+
 - 1200\u00d7630px PNG format
 - Count-based cache keys (auto-bust when tools added)
 - Branded design with gradients and logos
@@ -1377,6 +1433,7 @@ Social media preview images generated dynamically using **@vercel/og**:
 ### 5. Testing Strategy
 
 **Comprehensive testing at multiple levels:**
+
 - **Unit tests** (Vitest) - Server Actions and utility functions
 - **E2E tests** (Playwright) - Sample-based testing to prevent linear growth
 - **Accessibility** (@axe-core/playwright) - WCAG 2.0/2.1 Level AA compliance
@@ -1389,6 +1446,7 @@ Social media preview images generated dynamically using **@vercel/og**:
 **Platform:** Vercel (optimized for Next.js)
 
 **Key features:**
+
 - Automatic deployments from GitHub main branch
 - Preview deployments for all PRs
 - Custom domains per app (codemata./moni./convertly.benmvp.com)
@@ -1396,6 +1454,7 @@ Social media preview images generated dynamically using **@vercel/og**:
 - ISR support with 24-hour revalidation
 
 **Environment variables:**
+
 - `GOOGLE_API_KEY` - Required for AI generation
 - `VERCEL_ENV` - Auto-set by platform (production/preview/development)
 - `DISABLE_AI` - Optional flag to skip AI generation
@@ -2632,6 +2691,7 @@ pnpm test -u
 Turborepo automatically detects which apps have changed and only runs tests for affected apps. This eliminates the need for a CI build matrix.
 
 **How It Works:**
+
 ```bash
 # From repository root:
 pnpm test  # Turborepo runs tests only for apps with changes
@@ -2645,6 +2705,7 @@ pnpm test  # Turborepo runs tests only for apps with changes
 ```
 
 **CI Configuration (Simplified):**
+
 ```yaml
 # .github/workflows/ci.yml
 name: CI
@@ -2675,12 +2736,14 @@ jobs:
 ```
 
 **Benefits:**
+
 - **No matrix needed** - Turborepo handles app detection
 - **Faster CI** - Only tests affected apps
 - **Local/remote caching** - Skips unchanged packages
 - **Simpler config** - Single test command at root
 
 **Example:**
+
 ```bash
 # Only changed files in apps/codemata/
 $ pnpm test
@@ -2697,6 +2760,7 @@ $ pnpm test
 
 **Testing Infrastructure Per App:**
 Each app maintains its own full test suite (no monorepo shortcuts):
+
 - Unit tests (Vitest)
 - E2E tests (Playwright)
 - Accessibility tests (@axe-core/playwright)

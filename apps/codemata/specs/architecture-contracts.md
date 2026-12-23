@@ -62,5 +62,5 @@ These contracts define the non-negotiable implementation patterns for Codemata. 
 - [../app/validators/actions.ts](../app/validators/actions.ts)
 - [../lib/ai/helpers.ts](../lib/ai/helpers.ts)
 - [../lib/ai/generate.ts](../lib/ai/generate.ts)
-- [../__tests__/tools-data.test.ts](../__tests__/tools-data.test.ts)
+- [../**tests**/tools-data.test.ts](../__tests__/tools-data.test.ts)
 - [../TESTING.md](../TESTING.md)

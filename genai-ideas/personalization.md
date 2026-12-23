@@ -12,7 +12,6 @@ The core idea is to use GenAI to suggest relevant tools to the user based on eit
 **Implementation Details:**
 
 1. **Prompt Engineering:**
-
    - You'll craft prompts that instruct the GenAI to recommend tools based on either:
      1. **Current Tool Context:** The tool the user is currently viewing.
      2. **User Preferences:** A set of preferences (which could be inferred or explicitly set in the future).
@@ -31,7 +30,6 @@ The core idea is to use GenAI to suggest relevant tools to the user based on eit
 ```
 
 2. **Data Source:**
-
    - **Tool Metadata:** You'll need a well-structured dataset that includes:
      1. Tool Name
      2. Tool Description
@@ -41,7 +39,6 @@ The core idea is to use GenAI to suggest relevant tools to the user based on eit
      1. This is more complex and would likely involve user accounts or some form of user tracking. For now, you can focus on context-based recommendations.
 
 3. **Build Script:**
-
    - Your build script will:
      1. Read the tool metadata.
      2. For each tool, generate a prompt for the GenAI, including the current tool's name and description and potentially a list of other tools.

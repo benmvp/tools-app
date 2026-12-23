@@ -1,5 +1,7 @@
 {
+	"root": false,
 	"extends": ["../../packages/config/biome/nextjs.json"],
+	"vcs": { "root": "../.." },
 	"overrides": [
 		{
 			"includes": ["components/CodeEditor.tsx"],

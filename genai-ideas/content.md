@@ -7,13 +7,11 @@ This document outlines the strategy for using Generative AI (GenAI) to create an
 **Approach:**
 
 1.  **Initial Content Creation (Manual):**
-
     - Use GenAI to assist in creating initial Markdown (`.md`) files for each tool's description, examples, use cases, and a JSON (`.json`) file for FAQ and schema markup.
     - This is a one-time, manual process with careful prompt engineering, review, and editing.
     - These manually-crafted files serve as the "seed" content for future refinements.
 
 2.  **Automated Refinement (Build-Time):**
-
     - Use GenAI to make small, incremental improvements to the existing content at a set schedule (e.g., weekly or monthly) or triggered by specific events (e.g., data updates).
     - Focus on refinements like:
       - Improving clarity and conciseness.
@@ -36,13 +34,11 @@ This document outlines the strategy for using Generative AI (GenAI) to create an
 **Implementation Details:**
 
 - **Prompt Engineering:**
-
   - Craft specific prompts for each type of content (description, examples, FAQ, schema, use cases, "Did you know?").
   - Use a consistent format for prompts.
   - Include placeholders for dynamic data (e.g., tool name, keywords).
   - Iteratively refine prompts based on the quality of generated content.
   - Example Prompts:
-
     - **`description.md` prompt:**
 
       ```
@@ -111,7 +107,6 @@ This document outlines the strategy for using Generative AI (GenAI) to create an
       ```
 
 - **Refinement Prompts:**
-
   - Create a set of prompts to guide the GenAI in refining existing content.
   - Examples:
     - "Improve the clarity and conciseness of this section."
@@ -124,7 +119,6 @@ This document outlines the strategy for using Generative AI (GenAI) to create an
     - "Make sure this section is less than 250 words."
 
 - **Build Script:**
-
   - Develop a Node.js script (or similar) to be executed during the `next build` process or on a schedule.
   - The script should:
     1.  Read tool metadata (from `minifiers.ts`, `formatters.ts`, etc.).

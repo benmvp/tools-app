@@ -13,12 +13,14 @@
     "lint": "turbo run lint && pnpm lint:agents",
     "lint:agents": "biome check --files-ignore-unknown=true --no-errors-on-unmatched .agents",
     "test": "turbo run test",
-    "format": "turbo run format && pnpm format:agents",
-    "format:agents": "biome format --write --files-ignore-unknown=true --no-errors-on-unmatched .agents",
+    "format": "turbo run format && pnpm format:markdown",
+    "format:markdown": "git ls-files -co --exclude-standard -z -- '*.md' | xargs -0 biome format --write",
+    "format:check": "turbo run format:check && pnpm format:check:markdown",
+    "format:check:markdown": "git ls-files -co --exclude-standard -z -- '*.md' | xargs -0 biome format",
     "type-check": "turbo run type-check"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.0",
+    "@biomejs/biome": "2.6.12",
     "turbo": "^2.3.3"
   },
   "pnpm": {

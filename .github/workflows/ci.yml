@@ -72,8 +72,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Format
-        run: pnpm format
+      - name: Format check
+        run: pnpm format:check
 
   # Stage 2: Build & Unit Tests (needs Stage 1)
   build:

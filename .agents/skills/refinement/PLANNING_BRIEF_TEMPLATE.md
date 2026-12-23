@@ -91,6 +91,7 @@ Refer to them by name, never by position.
 - **Gaps cited, and how each is addressed in this brief:**
 
 ## Open questions (only when relevant)
+
 1.
 2.
 3.

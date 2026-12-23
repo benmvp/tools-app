@@ -38,18 +38,21 @@ Convertly provides fast, accurate conversion tools for a broad audience beyond d
 ### Key Differentiators
 
 **Broader Audience Than Codemata:**
+
 - Not dev-specific - appeals to general population
 - Mobile-first usage (cooking, shopping, travel)
 - High-frequency, repeat usage patterns
 - Lower competitive pressure (fewer quality conv apps)
 
 **Not AI-Replaceable:**
+
 - "Convert 375°F to C" in AI chat = slow
 - Bookmarked converter = instant, one-click
 - Perfect for mobile workflows (recipes, shopping)
 - Voice assistants limited on mobile browsers
 
 **High Traffic Potential:**
+
 - Recipe Scaler: ⭐⭐⭐ **EXTREMELY HIGH TRAFFIC**
 - Cooking Temperature: Broadly searched
 - BMI Calculator: Massive health/fitness audience
@@ -73,12 +76,14 @@ function convertLength(value: number, from: string, to: string): number {
 ```
 
 **Benefits:**
+
 - ✅ Instant conversions (no network latency)
 - ✅ Lower Vercel compute costs (no function invocations)
 - ✅ Offline-capable (PWA)
 - ✅ Simpler implementation
 
 **When to use Server Actions:**
+
 - External API calls (currency rates, timezone data)
 - Complex calculations requiring external libraries
 - Data validation/sanitization
@@ -118,6 +123,7 @@ function convertLength(value: number, from: string, to: string): number {
 ### Timing
 
 Launch Convertly **after** Moni foundation (10-15 calculators live). This allows:
+
 - Client-side calculator patterns validated
 - Mobile-first UX lessons learned
 - Higher ROI tools launched first
@@ -129,90 +135,90 @@ Launch Convertly **after** Moni foundation (10-15 calculators live). This allows
 
 ### 1. Cooking/Recipe (2 tools) - **ANCHOR CATEGORY**
 
-| Tool Name                      | Traffic | Description                                    | Implementation              |
-| ------------------------------ | ------- | ---------------------------------------------- | --------------------------- |
-| **Recipe Scaler** ⭐⭐⭐       | EXTREME | Scale ingredients up/down for servings          | Smart fraction handling     |
-| **Cooking Temperature Converter** | HIGH | C/F conversion with cooking context            | Static cooking temp reference (2KB JSON) |
+| Tool Name                         | Traffic | Description                            | Implementation                           |
+| --------------------------------- | ------- | -------------------------------------- | ---------------------------------------- |
+| **Recipe Scaler** ⭐⭐⭐          | EXTREME | Scale ingredients up/down for servings | Smart fraction handling                  |
+| **Cooking Temperature Converter** | HIGH    | C/F conversion with cooking context    | Static cooking temp reference (2KB JSON) |
 
 ### 2. Measurement (8 tools) - **CORE CATEGORY**
 
-| Tool Name             | Description                                    |
-| --------------------- | ---------------------------------------------- |
-| Length Converter      | mm, cm, m, km, in, ft, yd, mi, nautical miles  |
-| Weight/Mass Converter | mg, g, kg, oz, lb, tons (metric/US/UK)         |
+| Tool Name             | Description                                           |
+| --------------------- | ----------------------------------------------------- |
+| Length Converter      | mm, cm, m, km, in, ft, yd, mi, nautical miles         |
+| Weight/Mass Converter | mg, g, kg, oz, lb, tons (metric/US/UK)                |
 | Volume Converter      | ml, l, tsp, tbsp, fl oz, cups, pints, quarts, gallons |
-| Temperature Converter | Celsius, Fahrenheit, Kelvin                    |
-| Area Converter        | sq m, sq ft, acres, hectares                   |
-| Pressure Converter    | Pa, kPa, bar, psi, atm                         |
-| Energy Converter      | Joules, calories, kW·h, BTU                    |
-| Speed Converter       | m/s, km/h, mph, knots                          |
+| Temperature Converter | Celsius, Fahrenheit, Kelvin                           |
+| Area Converter        | sq m, sq ft, acres, hectares                          |
+| Pressure Converter    | Pa, kPa, bar, psi, atm                                |
+| Energy Converter      | Joules, calories, kW·h, BTU                           |
+| Speed Converter       | m/s, km/h, mph, knots                                 |
 
 ### 3. Time (2 tools)
 
-| Tool Name            | Description                                    |
-| -------------------- | ---------------------------------------------- |
-| Time Zone Converter  | Convert times between time zones (`dayjs` with timezone plugin) |
-| Time Unit Converter  | seconds, minutes, hours, days, weeks           |
+| Tool Name           | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| Time Zone Converter | Convert times between time zones (`dayjs` with timezone plugin) |
+| Time Unit Converter | seconds, minutes, hours, days, weeks                            |
 
 ### 4. Data/Computing (2 tools)
 
-| Tool Name             | Description                                    |
-| --------------------- | ---------------------------------------------- |
-| Data Size Converter   | bit, byte, KB, MB, GB, TB, PB                  |
-| Numeral System Converter | Decimal, binary, octal, hexadecimal         |
+| Tool Name                | Description                         |
+| ------------------------ | ----------------------------------- |
+| Data Size Converter      | bit, byte, KB, MB, GB, TB, PB       |
+| Numeral System Converter | Decimal, binary, octal, hexadecimal |
 
 ### 5. Health/Fitness (5 tools) - **HIGH TRAFFIC CATEGORY**
 
-| Tool Name                    | Traffic  | Description                                    |
-| ---------------------------- | -------- | ---------------------------------------------- |
-| **BMI Calculator** ⭐         | EXTREME  | Body Mass Index with healthy weight range      |
-| **BMR/TDEE Calculator** ⭐⭐  | VERY HIGH | Basal Metabolic Rate + Total Daily Energy Expenditure |
-| Body Fat % Calculator        | HIGH     | Navy method, BMI method, visual estimation     |
-| Macro Calculator             | MEDIUM   | Daily macronutrient targets (protein/carbs/fat) |
-| Running Pace Converter       | MEDIUM   | min/mile ↔ min/km, race time projections      |
+| Tool Name                    | Traffic   | Description                                           |
+| ---------------------------- | --------- | ----------------------------------------------------- |
+| **BMI Calculator** ⭐        | EXTREME   | Body Mass Index with healthy weight range             |
+| **BMR/TDEE Calculator** ⭐⭐ | VERY HIGH | Basal Metabolic Rate + Total Daily Energy Expenditure |
+| Body Fat % Calculator        | HIGH      | Navy method, BMI method, visual estimation            |
+| Macro Calculator             | MEDIUM    | Daily macronutrient targets (protein/carbs/fat)       |
+| Running Pace Converter       | MEDIUM    | min/mile ↔ min/km, race time projections              |
 
 ### 6. International/Travel (3 tools)
 
-| Tool Name                  | Traffic | Description                                    |
-| -------------------------- | ------- | ---------------------------------------------- |
-| **Clothing Size Converter** ⭐ | HIGH | US/UK/EU/Asia clothing sizes (static JSON)    |
-| **Shoe Size Converter**    | HIGH    | International shoe sizing (static JSON)        |
-| Paper Size Converter       | LOW     | A0-A10, Letter, Legal dimensions               |
+| Tool Name                      | Traffic | Description                                |
+| ------------------------------ | ------- | ------------------------------------------ |
+| **Clothing Size Converter** ⭐ | HIGH    | US/UK/EU/Asia clothing sizes (static JSON) |
+| **Shoe Size Converter**        | HIGH    | International shoe sizing (static JSON)    |
+| Paper Size Converter           | LOW     | A0-A10, Letter, Legal dimensions           |
 
 ### 7. Energy/Power (2 tools)
 
-| Tool Name                      | Traffic | Description                                    |
-| ------------------------------ | ------- | ---------------------------------------------- |
-| **Electricity Cost Calculator** ⭐ | HIGH | Device wattage → monthly cost                 |
-| Solar Panel Output Calculator  | MEDIUM  | Estimate solar production & savings            |
+| Tool Name                          | Traffic | Description                         |
+| ---------------------------------- | ------- | ----------------------------------- |
+| **Electricity Cost Calculator** ⭐ | HIGH    | Device wattage → monthly cost       |
+| Solar Panel Output Calculator      | MEDIUM  | Estimate solar production & savings |
 
 ### 8. Computing/Internet (3 tools)
 
-| Tool Name                       | Description                                    |
-| ------------------------------- | ---------------------------------------------- |
-| Bandwidth/Data Transfer Calculator | File transfer time estimates                |
-| Screen Size/DPI Calculator      | PPI calculation, optimal viewing distance      |
-| Video Bitrate Calculator        | Recommended bitrate by resolution/quality      |
+| Tool Name                          | Description                               |
+| ---------------------------------- | ----------------------------------------- |
+| Bandwidth/Data Transfer Calculator | File transfer time estimates              |
+| Screen Size/DPI Calculator         | PPI calculation, optimal viewing distance |
+| Video Bitrate Calculator           | Recommended bitrate by resolution/quality |
 
 ### 9. Video/Photography (2 tools)
 
-| Tool Name                           | Description                                    |
-| ----------------------------------- | ---------------------------------------------- |
-| Resolution/Aspect Ratio Calculator  | Calculate dimensions for aspect ratios         |
-| Framerat to Shutter Speed Converter | 180° shutter rule for cinematography          |
+| Tool Name                           | Description                            |
+| ----------------------------------- | -------------------------------------- |
+| Resolution/Aspect Ratio Calculator  | Calculate dimensions for aspect ratios |
+| Framerat to Shutter Speed Converter | 180° shutter rule for cinematography   |
 
 ### 10. Text (2 tools)
 
-| Tool Name              | Description                                    |
-| ---------------------- | ---------------------------------------------- |
-| Morse Code Converter   | Text ↔ Morse code                              |
-| Roman Numeral Converter | Arabic ↔ Roman numerals                       |
+| Tool Name               | Description             |
+| ----------------------- | ----------------------- |
+| Morse Code Converter    | Text ↔ Morse code       |
+| Roman Numeral Converter | Arabic ↔ Roman numerals |
 
 ### 11. Other (1 tool)
 
-| Tool Name             | Description                                    |
-| --------------------- | ---------------------------------------------- |
-| Child Height Predictor | Predict adult height from parental heights    |
+| Tool Name              | Description                                |
+| ---------------------- | ------------------------------------------ |
+| Child Height Predictor | Predict adult height from parental heights |
 
 ---
 
@@ -393,6 +399,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 **Goal:** Set up empty Convertly app with complete navigation/search architecture
 
 **Prerequisites:**
+
 - ✅ @repo/config package ready (TypeScript, Biome, Vitest configs)
 - ✅ @repo/ai package ready (AI content generation)
 - ✅ @repo/shared package ready (shared types/utils)
@@ -451,6 +458,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 **Deliverable:** Working Convertly app with ONE converter, complete navigation, deployed to production. Ready to add 10+ converters in Phase 1. 🚀
 
 **Why Phase 0?**
+
 - Validates entire architecture before building many tools
 - Tests Vercel deployment pipeline
 - Proves AI content generation works
@@ -469,6 +477,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 **Status:** 🚧 **NOT STARTED**
 
 **Tasks:**
+
 - [ ] Create `apps/convertly/` from Codemata template
 - [ ] Extend @repo/config (biome.json, tsconfig.json, vitest.config.ts)
 - [ ] Change theme to purple (`purple-600`)
@@ -486,6 +495,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 #### Phase 1.2: Recipe Scaler Anchor (Week 2)
 
 **Tasks:**
+
 - [ ] Build Recipe Scaler component:
   - [ ] Ingredient parser (regex for amount + unit + name)
   - [ ] Fraction handler (1/3, 2/3, 1.5 → proper fractions)
@@ -502,6 +512,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 #### Phase 1.3: High-Traffic Converters (Week 3)
 
 **Tasks:**
+
 - [ ] **Cooking Temperature Converter** (with cooking context)
   - [ ] C/F conversion
   - [ ] Common cooking temp references (JSON: 350°F = moderate oven)
@@ -528,6 +539,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 #### Phase 1.4: Polish & SEO (Week 4)
 
 **Tasks:**
+
 - [ ] SEO optimization:
   - [ ] Sitemap for all converters
   - [ ] robots.txt
@@ -552,18 +564,21 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ### Phase 2+: Expand Based on Analytics
 
 After Phase 1 launch, monitor analytics for 2-4 weeks to identify:
+
 - Which converters get most traffic
 - Mobile vs desktop usage patterns
 - Top search queries in command menu
 - Bounce rates and dwell time
 
 **Priority expansion:**
+
 1. More health/fitness tools (if BMI performs well)
 2. International shopping tools (clothing/shoe sizes)
 3. Energy/power tools (electricity cost calculator)
 4. More measurement converters
 
 **Extract shared code only when painful:**
+
 - If Convertly + Moni both need similar converter patterns
 - If layout components truly diverge and cause maintenance pain
 - Never preemptively - wait for real duplication issues
@@ -762,8 +777,8 @@ Below is the comprehensive list of all planned Convertly tools. After Phase 1 (1
 **Architecture:** Client-side calculations for simplicity and cost savings, AI-enhanced content for SEO, mobile-first UX, same quality gates as Codemata.
 
 **Development Ports:**
+
 - Dev server: `localhost:3003`
 - Production build: `localhost:3335` (for E2E/Lighthouse testing)
 
 **Timing:** After Codemata Phase 10.4 complete. Validate monorepo with non-dev audience before tackling Moni's financial accuracy requirements.
-

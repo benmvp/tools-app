@@ -3,6 +3,7 @@
 ## Project Overview
 
 Tools App is a **pnpm monorepo** (Turborepo) with three independent Next.js 15 apps:
+
 - **Codemata** (`apps/codemata/`, port 3001) - Code formatters & minifiers ✅ **ACTIVE**
 - **Moni** (`apps/moni/`, port 3002) - Financial calculators 🚧 **PLANNED**
 - **Convertly** (`apps/convertly/`, port 3003) - Unit converters 🚧 **PLANNED**
@@ -12,9 +13,11 @@ Tools App is a **pnpm monorepo** (Turborepo) with three independent Next.js 15 a
 ## Architecture Principles
 
 ### 1. Server Actions for All Transformations
+
 All code transformations (formatters/minifiers) run **server-side** via Next.js Server Actions (`"use server"`). Never implement transformations in client components.
 
 **Pattern:**
+
 ```typescript
 // app/formatters/actions.ts
 "use server";
@@ -31,20 +34,24 @@ export async function formatTypescript(input: string, config: FormatConfig): Pro
 AI content is generated using **Gemini 2.0 Flash** with environment-aware behavior:
 
 **Production builds** (`VERCEL_ENV=production`):
+
 - Pre-render ALL pages with AI content during build (optimal SEO)
 - Link prefetching enabled for instant navigation
 
 **Preview builds** (`VERCEL_ENV=preview`):
+
 - On-demand generation (first request per page generates AI content)
 - ISR caching for 24 hours after first visit
 - Link prefetching disabled (saves API costs)
 
 **Local dev** (`next dev`):
+
 - AI generation **DISABLED** by default (no VERCEL_ENV set)
 - Tool functionality works perfectly without AI content
 - Set `VERCEL_ENV=preview` to test AI locally
 
 **Key utilities:**
+
 - `shouldGenerateAI()` - Returns false in dev mode, true otherwise (unless `DISABLE_AI=true`)
 - `isProductionBuild()` - Check if pre-rendering should happen
 - ISR revalidation: 24 hours (`export const revalidate = 86400`)
@@ -62,6 +69,7 @@ app/{category}/
 ```
 
 **Tool page pattern:**
+
 ```typescript
 // [slug]/page.tsx
 export const revalidate = 86400; // 24-hour ISR
@@ -94,22 +102,27 @@ export default async function Page({ params }) {
 ```
 
 ### 4. Graceful Degradation
+
 Tools **MUST** work without AI content. Always check if `aiContent` is defined before rendering content sections.
 
 ### 5. Dynamic OpenGraph Images
+
 Social media preview images are generated dynamically using **@vercel/og** at Edge Runtime:
 
 **API Endpoint:** `/api/og`
+
 - Simple title + description parameters
 - 1200×630px PNG format
 - Branded design (gradient background, logo, decorative elements)
 
 **Cache Strategy:**
+
 - **Dynamic pages** (home, categories): Count-based cache keys → auto-bust when tools added
 - **Tool pages**: Version-based cache keys → manual bust via `OG_IMAGE_VERSION` constant
 - **Headers:** `max-age=31536000, stale-while-revalidate=86400`
 
 **Example usage:**
+
 ```typescript
 import { getOgImageUrl } from "@/lib/utils";
 
@@ -128,12 +141,14 @@ const ogImageUrl = getOgImageUrl(
 ```
 
 **Cache Busting:**
+
 - Adding/removing tools: Automatic (count changes in URL)
 - Design changes: Increment `OG_IMAGE_VERSION` in `lib/utils.ts`
 
 ## Development Workflow
 
 ### Running Locally
+
 ```bash
 pnpm install              # Install dependencies
 pnpm dev                  # All apps (Turborepo parallel)
@@ -141,6 +156,7 @@ cd apps/codemata && pnpm dev  # Single app (port 3001)
 ```
 
 ### Testing
+
 ```bash
 pnpm test                 # Run all tests (Vitest)
 cd apps/codemata && pnpm test:watch  # Watch mode
@@ -149,6 +165,7 @@ pnpm lighthouse           # Lighthouse CI
 ```
 
 **Test pattern** - Test Server Actions directly:
+
 ```typescript
 // __tests__/formatters.test.ts
 import { formatTypescript } from "../app/formatters/actions";
@@ -161,6 +178,7 @@ it("formats with 2-space indentation", async () => {
 ```
 
 **Test Stack:**
+
 - Unit tests: Vitest (Server Actions & utilities)
 - E2E tests: Playwright (desktop + mobile)
 - Accessibility: @axe-core/playwright (WCAG 2.0/2.1 Level AA)
@@ -168,6 +186,7 @@ it("formats with 2-space indentation", async () => {
 
 **E2E Test Strategy:**
 This project uses a **sample-based testing approach** to prevent linear test growth. When adding a new tool:
+
 - ✅ Add unit tests for the server action (always required)
 - ✅ Add tool to `FORMATTER_TOOLS/MINIFIER_TOOLS/ENCODER_TOOLS` in `lib/tools-data.ts`
 - ❌ **DO NOT** add new e2e tests unless the tool introduces new component behavior
@@ -176,12 +195,14 @@ This project uses a **sample-based testing approach** to prevent linear test gro
 **See [TESTING.md](../apps/codemata/TESTING.md) for comprehensive testing documentation.**
 
 ### Linting & Formatting
+
 ```bash
 pnpm lint                 # Biome check
 pnpm format               # Biome format --write
 ```
 
 ### Code Quality Checks (Run After Large Changes)
+
 After making significant changes (refactoring, adding features, data consolidation), always run all checks:
 
 ```bash
@@ -196,6 +217,7 @@ pnpm verify-metadata     # Validate metadata & OG images
 All checks must pass before committing. This ensures no regressions and maintains code quality.
 
 ### AI Content Testing
+
 ```bash
 VERCEL_ENV=preview NEXT_PUBLIC_VERCEL_ENV=preview pnpm dev  # Enable AI locally
 DISABLE_AI=true pnpm build  # Build without AI content
@@ -204,6 +226,7 @@ DISABLE_AI=true pnpm build  # Build without AI content
 ## Key Files & Directories
 
 **Tool Configuration:**
+
 - `lib/tools-data.ts` - **Category-driven tool registry** with rich metadata
   - `ALL_TOOLS: Record<ToolCategoryId, ToolCategory>` - Category metadata with nested tools
   - `getCategoriesByOrder()` - Get categories sorted by display order
@@ -216,6 +239,7 @@ DISABLE_AI=true pnpm build  # Build without AI content
 - `lib/search-index.ts` - Auto-generated search index from ALL_TOOLS
 
 **AI System:**
+
 - `lib/ai/generate.ts` - Main AI generation logic with retry + caching
 - `lib/ai/prompts.ts` - System prompts for formatters/minifiers
 - `lib/ai/schema.ts` - Zod schemas for AI response validation
@@ -223,9 +247,11 @@ DISABLE_AI=true pnpm build  # Build without AI content
 - `lib/ai/helpers.ts` - Helper functions for retrieving AI content per tool category
 
 **Components:**
+
 - `components/ToolCard.tsx` - Reusable tool card for navigation
 
 **API Routes:**
+
 - `app/api/og/route.tsx` - Dynamic OpenGraph image generation (Edge Runtime)
 - `components/Transformer.tsx` - Dual CodeMirror editor with config options
 - `components/FormatterAIContent.tsx` - Renders AI content sections + tips
@@ -274,6 +300,7 @@ it("formats my tool code", async () => {
 ```
 
 **That's it!** The tool automatically appears in:
+
 - Home page sections (via `getCategoriesByOrder()`)
 - Navigation sidebar (via `getCategoriesByOrder()`)
 - Command menu search (via auto-generated SEARCH_INDEX)
@@ -321,6 +348,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 ```
 
 **That's it!** The category automatically appears in:
+
 - Home page sections (dynamic from `getCategoriesByOrder()`)
 - Command menu search groups (dynamic from `getCategoriesByOrder()`)
 - Navigation sidebar (dynamic from `getCategoriesByOrder()`)
@@ -330,6 +358,7 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 **No manual updates needed for:** CommandMenu, page.tsx, sitemap.ts, NavigationList, or verify-metadata.ts!
 
 ### Environment Variables
+
 - `GOOGLE_API_KEY` - **Required** for AI generation (Gemini API)
 - `GEMINI_MODEL` - Optional (defaults to `gemini-2.0-flash-exp`)
 - `VERCEL_ENV` - Auto-set by Vercel (production/preview/development)
@@ -338,21 +367,25 @@ export const ALL_TOOLS: Record<ToolCategoryId, ToolCategory> = {
 Never commit `.env.local` - use Vercel dashboard for production secrets.
 
 ### AI Content Structure
+
 AI generates 8 sections per tool (see `lib/ai/schema.ts`):
+
 1. **Intro** - 1-2 sentence overview (plain text)
 2. **SEO metadata** - title, de)
 # POST /api/revalidate?secret=TOKEN&slug=tool-slug
-```
+
+````
 
 ### Bust OG Image Cache After Design Changes
 ```typescript
 // lib/utils.ts
 export const OG_IMAGE_VERSION = "2";  // Increment this number
-```
+````
 
 Then redeploy. See `docs/OG_IMAGE_CACHE_BUSTING.md` for details.
 
 ### Run All Repository Checks
+
 ```bash
 cd apps/codemata
 pnpm type-check      # TypeScript compilation
@@ -367,17 +400,20 @@ pnpm lighthouse      # Performance benchmarks
 Plus **3-5 contextual tips** (displayed as floating cards between sections).
 
 ### YAGNI Approach
+
 This project follows **"You Aren't Gonna Need It"** - extract shared packages **only when duplication becomes painful**. Currently, everything lives in `apps/codemata/` until other apps need it.
 
 ## Common Tasks
 
 ### Regenerate AI Content Manually
+
 ```bash
 # Via ISR revalidation (planned in Phase 5)
 # POST /api/revalidate?secret=TOKEN&slug=tool-slug
 ```
 
 ### Deploy
+
 - Push to `main` → Auto-deploy to Vercel production
 - Preview deployments for all PRs
 - Production env vars in Vercel dashboard

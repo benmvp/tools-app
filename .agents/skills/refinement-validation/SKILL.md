@@ -64,16 +64,16 @@ skill depends on.
 Resolve IDs dynamically with `gh` each run:
 
 1. Resolve project by title:
-    - `gh project list --owner benmvp --limit 100 --format json`
-    - Select the project where `title == "AI Harness"` and capture:
-      - `projectNumber` from `number` (used by `gh project field-list`)
-      - `projectId` from `id` (used by `gh project item-edit --project-id`)
+   - `gh project list --owner benmvp --limit 100 --format json`
+   - Select the project where `title == "AI Harness"` and capture:
+     - `projectNumber` from `number` (used by `gh project field-list`)
+     - `projectId` from `id` (used by `gh project item-edit --project-id`)
 2. Resolve field and option IDs:
-    - `gh project field-list <projectNumber> --owner benmvp --format json`
-    - Capture:
-      - `statusFieldId` for field `Status`
-      - `backlogOptionId` for option `Backlog`
-      - `readyForPlanningOptionId` for option `Ready for Planning`
+   - `gh project field-list <projectNumber> --owner benmvp --format json`
+   - Capture:
+     - `statusFieldId` for field `Status`
+     - `backlogOptionId` for option `Backlog`
+     - `readyForPlanningOptionId` for option `Ready for Planning`
 3. Fail fast if any required project/field/option name is missing.
 
 Resolve option IDs by name every run. They are not stable; editing the `Status`
@@ -123,20 +123,20 @@ issues from other repositories, and note them in the summary.
 2. Discover project and field/option IDs.
 3. Query items and apply the selection rules above.
 4. For each selected issue, gather input:
-    - Issue title, body, labels, and `Priority` field value.
-    - `createdAt` and `lastEditedAt` via GraphQL.
-    - Full comment history, oldest to newest.
-    - The latest `<!-- agent:planning-brief -->` comment, if any.
-    - Every comment whose marker begins with
-      `<!-- agent:refinement-validation-fail` (or deprecated
-      `<!-- agent:validation-fail`), to get the rejection count. Match by
-      prefix; the marker carries a `round=` attribute, so no comment contains a
-      fixed literal.
+   - Issue title, body, labels, and `Priority` field value.
+   - `createdAt` and `lastEditedAt` via GraphQL.
+   - Full comment history, oldest to newest.
+   - The latest `<!-- agent:planning-brief -->` comment, if any.
+   - Every comment whose marker begins with
+     `<!-- agent:refinement-validation-fail` (or deprecated
+     `<!-- agent:validation-fail`), to get the rejection count. Match by
+     prefix; the marker carries a `round=` attribute, so no comment contains a
+     fixed literal.
 5. Run [codebase verification](#codebase-verification).
 6. Evaluate every criterion, recording a verdict and the evidence behind it.
-  Refer to criteria by name, never by position.
+   Refer to criteria by name, never by position.
 7. Take the outcome path: [pass](#pass), [fail](#fail), or
-  [external blocker](#external-blocker).
+   [external blocker](#external-blocker).
 8. Return a [summary](#output-format).
 
 Read the **full** comment history, not just the brief. Human replies to a prior
@@ -168,29 +168,29 @@ Record each checked claim and its result in the validation comment.
 All criteria met and no external blocker:
 
 1. Post the pass comment from `VALIDATION_REPORT_TEMPLATE.md`, starting with
-  `<!-- agent:refinement-validation-pass -->`.
+   `<!-- agent:refinement-validation-pass -->`.
 2. Add `validated-refinement` and `agent-validated-refinement`.
 3. Set `Status` to `Ready for Planning`. If the item is already there (regression
-  path), leave it. Leave `Priority` untouched.
+   path), leave it. Leave `Priority` untouched.
 
 ### Fail
 
 Any criterion unmet, and the rejection count is below 3:
 
 1. Post the fail comment, starting with
-  `<!-- agent:refinement-validation-fail round=N -->` where `N` is this
-  rejection's 1-based number.
+   `<!-- agent:refinement-validation-fail round=N -->` where `N` is this
+   rejection's 1-based number.
 2. Name every failed criterion, the specific gap, and what would resolve it.
-  "Scope is unclear" is not actionable; "scope does not say whether existing
-  issues get backfilled" is.
+   "Scope is unclear" is not actionable; "scope does not say whether existing
+   issues get backfilled" is.
 3. Set `Status`:
-    - Already in `Backlog`: **change nothing**. Failure is not a move, and the
-      item is already in the column where rework happens.
-    - In `Ready for Planning` (regression path): demote to `Backlog`.
+   - Already in `Backlog`: **change nothing**. Failure is not a move, and the
+     item is already in the column where rework happens.
+   - In `Ready for Planning` (regression path): demote to `Backlog`.
 4. Remove `validated-refinement` if present.
 5. **Never** remove provenance labels. `agent-refined` stays, because the agent
-  did in fact refine it. Whether the item needs re-refinement is derived from
-  `Status = Backlog AND no validated-refinement`.
+   did in fact refine it. Whether the item needs re-refinement is derived from
+   `Status = Backlog AND no validated-refinement`.
 
 ### Circuit breaker
 
@@ -199,9 +199,9 @@ If this would be the **third** rejection:
 1. Post the fail comment noting the circuit breaker tripped.
 2. Apply `blocked`.
 3. Leave the item in `Backlog`, and demote it there if it was in
-  `Ready for Planning`.
+   `Ready for Planning`.
 4. Escalate in the run summary: the remaining gaps need human input, and further
-  agent refinement will not resolve them.
+   agent refinement will not resolve them.
 
 The `blocked` label keeps `/refinement` from looping on the item, and the
 rejection count keeps this skill from re-rejecting it. Both are required; the
@@ -212,10 +212,10 @@ label alone would not stop this skill's own sweep.
 Criteria are met but an unresolved external dependency exists:
 
 1. Post the comment starting with
-  `<!-- agent:refinement-validation-blocked -->`, naming the blocker and who or
-  what must resolve it.
+   `<!-- agent:refinement-validation-blocked -->`, naming the blocker and who or
+   what must resolve it.
 2. Add `validated-refinement` and `agent-validated-refinement`. The refinement is
-  genuinely valid; only the work is waiting.
+   genuinely valid; only the work is waiting.
 3. Apply `blocked`.
 4. Set `Status` to `Ready for Planning`, exactly as a normal pass.
 

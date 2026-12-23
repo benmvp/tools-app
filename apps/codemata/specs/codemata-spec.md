@@ -53,14 +53,14 @@ Codemata provides best-in-class online code transformation tools that developers
 
 ### Phase 10.4 Complete - 26 Total Tools**
 
-| Category    | Tools | Status      |
-| ----------- | ----- | ----------- |
-| Formatters  | 9     | ✅ Complete |
-| Minifiers   | 6     | ✅ Complete |
-| Encoders    | 5     | ✅ Complete |
-| Validators  | 7     | ✅ Complete |
-| Generators  | 1     | ✅ Complete |
-| Viewers     | 1     | ✅ Complete |
+| Category   | Tools | Status      |
+| ---------- | ----- | ----------- |
+| Formatters | 9     | ✅ Complete |
+| Minifiers  | 6     | ✅ Complete |
+| Encoders   | 5     | ✅ Complete |
+| Validators | 7     | ✅ Complete |
+| Generators | 1     | ✅ Complete |
+| Viewers    | 1     | ✅ Complete |
 
 ### Production Metrics
 
@@ -78,72 +78,72 @@ Codemata provides best-in-class online code transformation tools that developers
 
 Beautify and format code with consistent styling and configuration options.
 
-| Tool Slug            | Display Name | Languages/Formats                | Library                         | Config              |
-| -------------------- | ------------ | -------------------------------- | ------------------------------- | ------------------- |
-| `css-formatter`      | CSS/SCSS     | CSS, SCSS                        | Prettier                        | Indentation         |
-| `graphql-formatter`  | GraphQL      | GraphQL                          | Prettier                        | Indentation         |
-| `html-formatter`     | HTML         | HTML                             | Prettier                        | Indentation         |
-| `json-formatter`     | JSON         | JSON                             | Prettier                        | Indentation         |
-| `markdown-formatter` | Markdown/MDX | Markdown, MDX                    | Prettier                        | Indentation         |
-| `typescript-formatter` | JS/TS      | JavaScript, TypeScript, JSX, TSX | Biome/Prettier                  | Indentation         |
-| `xml-formatter`      | XML          | XML                              | Prettier + @prettier/plugin-xml | Indentation         |
-| `yaml-formatter`     | YAML         | YAML                             | Prettier                        | Indentation         |
-| `sql-formatter`      | SQL          | SQL (17 dialects)                | sql-formatter                   | Indentation + Dialect + Case |
+| Tool Slug              | Display Name | Languages/Formats                | Library                         | Config                       |
+| ---------------------- | ------------ | -------------------------------- | ------------------------------- | ---------------------------- |
+| `css-formatter`        | CSS/SCSS     | CSS, SCSS                        | Prettier                        | Indentation                  |
+| `graphql-formatter`    | GraphQL      | GraphQL                          | Prettier                        | Indentation                  |
+| `html-formatter`       | HTML         | HTML                             | Prettier                        | Indentation                  |
+| `json-formatter`       | JSON         | JSON                             | Prettier                        | Indentation                  |
+| `markdown-formatter`   | Markdown/MDX | Markdown, MDX                    | Prettier                        | Indentation                  |
+| `typescript-formatter` | JS/TS        | JavaScript, TypeScript, JSX, TSX | Biome/Prettier                  | Indentation                  |
+| `xml-formatter`        | XML          | XML                              | Prettier + @prettier/plugin-xml | Indentation                  |
+| `yaml-formatter`       | YAML         | YAML                             | Prettier                        | Indentation                  |
+| `sql-formatter`        | SQL          | SQL (17 dialects)                | sql-formatter                   | Indentation + Dialect + Case |
 
 ### 2. Minifiers (6 tools)
 
 Compress code by removing whitespace and optimizing for production.
 
-| Tool Slug            | Display Name | Languages          | Library              |
-| -------------------- | ------------ | ------------------ | -------------------- |
-| `css-minifier`       | CSS          | CSS                | clean-css            |
-| `html-minifier`      | HTML         | HTML               | html-minifier-terser |
-| `json-minifier`      | JSON         | JSON               | JSON.stringify       |
-| `svg-minifier`       | SVG          | SVG                | svgo                 |
-| `typescript-minifier` | JS/TS       | JavaScript, TypeScript | Terser           |
-| `xml-minifier`       | XML          | XML                | minify-xml           |
+| Tool Slug             | Display Name | Languages              | Library              |
+| --------------------- | ------------ | ---------------------- | -------------------- |
+| `css-minifier`        | CSS          | CSS                    | clean-css            |
+| `html-minifier`       | HTML         | HTML                   | html-minifier-terser |
+| `json-minifier`       | JSON         | JSON                   | JSON.stringify       |
+| `svg-minifier`        | SVG          | SVG                    | svgo                 |
+| `typescript-minifier` | JS/TS        | JavaScript, TypeScript | Terser               |
+| `xml-minifier`        | XML          | XML                    | minify-xml           |
 
 ### 3. Encoders/Decoders (5 tools)
 
 Encode and decode various formats with bidirectional transformation.
 
-| Tool Slug               | Display Name       | Modes            | Library/Implementation           |
-| ----------------------- | ------------------ | ---------------- | -------------------------------- |
-| `jwt-decoder`           | JWT Decoder        | Decode only      | jose                             |
-| `base64-encoder`        | Base64             | Encode/Decode    | Node.js Buffer                   |
-| `url-encoder`           | URL                | Encode/Decode    | encodeURIComponent/decodeURIComponent |
-| `html-entity-encoder`   | HTML Entities      | Encode/Decode    | he                               |
-| `js-string-encoder`     | JavaScript String  | Encode/Decode    | Custom escape/unescape           |
+| Tool Slug             | Display Name      | Modes         | Library/Implementation                |
+| --------------------- | ----------------- | ------------- | ------------------------------------- |
+| `jwt-decoder`         | JWT Decoder       | Decode only   | jose                                  |
+| `base64-encoder`      | Base64            | Encode/Decode | Node.js Buffer                        |
+| `url-encoder`         | URL               | Encode/Decode | encodeURIComponent/decodeURIComponent |
+| `html-entity-encoder` | HTML Entities     | Encode/Decode | he                                    |
+| `js-string-encoder`   | JavaScript String | Encode/Decode | Custom escape/unescape                |
 
 ### 4. Validators (7 tools)
 
 Validate syntax, structure, and best practices for various formats.
 
-| Tool Slug            | Display Name | Validation Type                    | Library/Implementation     |
-| -------------------- | ------------ | ---------------------------------- | -------------------------- |
-| `json-validator`     | JSON         | Syntax + optional schema validation | JSON.parse + ajv           |
-| `html-validator`     | HTML         | Syntax + accessibility + best practices | html-validate          |
-| `css-validator`      | CSS          | Strict syntax validation           | css-tree                   |
-| `xml-validator`      | XML          | Well-formedness validation         | fast-xml-parser            |
-| `url-validator`      | URL          | URL structure validation           | Node.js URL constructor    |
-| `dockerfile-validator` | Dockerfile | Best practices + security          | dockerfilelint             |
-| `yaml-validator`     | YAML         | Syntax + duplicate key detection   | js-yaml                    |
+| Tool Slug              | Display Name | Validation Type                         | Library/Implementation  |
+| ---------------------- | ------------ | --------------------------------------- | ----------------------- |
+| `json-validator`       | JSON         | Syntax + optional schema validation     | JSON.parse + ajv        |
+| `html-validator`       | HTML         | Syntax + accessibility + best practices | html-validate           |
+| `css-validator`        | CSS          | Strict syntax validation                | css-tree                |
+| `xml-validator`        | XML          | Well-formedness validation              | fast-xml-parser         |
+| `url-validator`        | URL          | URL structure validation                | Node.js URL constructor |
+| `dockerfile-validator` | Dockerfile   | Best practices + security               | dockerfilelint          |
+| `yaml-validator`       | YAML         | Syntax + duplicate key detection        | js-yaml                 |
 
 ### 5. Generators (1 tool)
 
 Create boilerplate code, configuration files, and templates.
 
-| Tool Slug            | Display Name       | Description                                    |
-| -------------------- | ------------------ | ---------------------------------------------- |
+| Tool Slug             | Display Name         | Description                                                      |
+| --------------------- | -------------------- | ---------------------------------------------------------------- |
 | `gitignore-generator` | .gitignore Generator | Template-based generator with 40+ official templates from GitHub |
 
 ### 6. Viewers (1 tool)
 
 Preview and visualize code/data formats with rendered output.
 
-| Tool Slug            | Display Name                | Description                                    |
-| -------------------- | --------------------------- | ---------------------------------------------- |
-| `markdown-viewer`    | GitHub Markdown Previewer   | Preview GitHub-flavored markdown with syntax highlighting |
+| Tool Slug         | Display Name              | Description                                               |
+| ----------------- | ------------------------- | --------------------------------------------------------- |
+| `markdown-viewer` | GitHub Markdown Previewer | Preview GitHub-flavored markdown with syntax highlighting |
 
 ---
 
@@ -476,6 +476,7 @@ module.exports = {
 ## Next Priorities
 
 When returning to Codemata after Convertly/Moni, prioritize based on:
+
 1. **Analytics data** (which categories get most traffic)
 2. **SEO opportunities** (high-volume keywords)
 3. **User requests** (feedback, support tickets)

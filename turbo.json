@@ -20,6 +20,7 @@
 		},
 		"lint": {},
 		"format": {},
+		"format:check": {},
 		"test": {},
 		"type-check": {}
 	}

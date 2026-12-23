@@ -6,12 +6,12 @@ Comprehensive testing documentation for E2E, accessibility, performance, and uni
 
 ## Test Stack
 
-| Type | Tool | Purpose |
-|------|------|---------|
-| **Unit Tests** | Vitest | Server Actions & utilities |
-| **E2E Tests** | Playwright | Desktop + mobile browser testing |
+| Type              | Tool                 | Purpose                          |
+| ----------------- | -------------------- | -------------------------------- |
+| **Unit Tests**    | Vitest               | Server Actions & utilities       |
+| **E2E Tests**     | Playwright           | Desktop + mobile browser testing |
 | **Accessibility** | @axe-core/playwright | WCAG 2.0/2.1 Level AA compliance |
-| **Performance** | Lighthouse CI | Quality benchmarking |
+| **Performance**   | Lighthouse CI        | Quality benchmarking             |
 
 ---
 
@@ -145,12 +145,14 @@ pnpm lighthouse
 Lighthouse tests validate quality benchmarks on representative pages rather than comprehensive coverage. This prevents long CI wait times while ensuring quality standards.
 
 **Thresholds (all must pass):**
+
 - Performance ≥ 90%
 - Accessibility ≥ 93%
 - Best Practices ≥ 90%
 - SEO ≥ 95%
 
 **Pages Tested (5 URLs × 2 runs = 10 tests):**
+
 - Home page (unique layout)
 - One category page (formatters - validates all category pages)
 - One formatter tool (TypeScript - validates all formatter pages)
@@ -158,6 +160,7 @@ Lighthouse tests validate quality benchmarks on representative pages rather than
 - One encoder tool (Base64 - validates all encoder pages)
 
 **Configuration:**
+
 - Desktop preset with realistic throttling
 - 2 runs per page for consistency
 - RTT: 40ms, Throughput: 10240 kbps
@@ -189,11 +192,13 @@ VERCEL_PROJECT_PRODUCTION_URL=localhost:3333 pnpm verify-metadata
 
 **Comprehensive Coverage:**
 Unlike Lighthouse's smoke test approach, metadata verification checks **all pages** (31+ pages):
+
 - Home page
 - All category pages (formatters, minifiers, encoders, validators)
 - All tool pages across all categories
 
 **Validations:**
+
 - Title length (20-70 chars, SEO ideal 50-60)
 - Description length (80-200 chars, SEO ideal 120-160)
 - Uniqueness (no duplicate titles/descriptions)
@@ -204,6 +209,7 @@ Unlike Lighthouse's smoke test approach, metadata verification checks **all page
 - Structured data (JSON-LD for tool pages)
 
 **Exit Codes:**
+
 - `0` - All pages passed validation
 - `1` - Validation failures or no pages fetched
 
@@ -278,23 +284,27 @@ Sample one tool per category:
 ### Desktop Tests
 
 **Navigation:**
+
 - Home → categories → tools
 - Sidebar navigation between tools
 - Category back links
 - Command menu search and navigation (⌘K)
 
 **Tool Functionality:**
+
 - All formatters (CSS, GraphQL, HTML, JS/TS, JSON, Markdown, XML, YAML)
 - All minifiers (CSS, HTML, JS/TS, JSON, SVG, XML)
 - Configuration options (indentation, trailing commas, etc.)
 - Error handling (invalid syntax, malformed code)
 
 **Features:**
+
 - Recent tools tracking and display
 - Dark mode toggle persistence
 - Command menu keyboard shortcuts
 
 **SEO:**
+
 - Page titles and descriptions
 - OpenGraph image URLs
 - Canonical URLs
@@ -302,6 +312,7 @@ Sample one tool per category:
 ### Mobile Tests
 
 **Mobile-Specific:**
+
 - Mobile header and navigation drawer
 - Touch targets (44px minimum per WCAG 2.5.5)
 - Mobile menu interactions
@@ -314,23 +325,27 @@ Sample one tool per category:
 #### WCAG Compliance
 
 **Pages Tested:**
+
 - Home page
 - Category pages (formatters, minifiers)
 - All tool pages (formatters and minifiers)
 - Dark mode variants (desktop + mobile)
 
 **Standards:**
+
 - WCAG 2.0 Level A & AA
 - WCAG 2.1 Level A & AA
 - Color contrast validation (4.5:1 minimum)
 
 **Special Handling:**
+
 - CodeMirror editor wrapped in accessible sections
 - 3rd-party library internals (.cm-content, .cm-scroller) excluded from scans
 
 #### Keyboard Navigation
 
 **Desktop Coverage:**
+
 - Tab order follows logical flow
 - Focus indicators visible on all interactive elements
 - Enter key activates buttons/links
@@ -342,11 +357,13 @@ Sample one tool per category:
 - Skip links to main content
 
 **Mobile:**
+
 - Keyboard tests automatically skipped (touch devices)
 
 #### Screen Reader Compatibility
 
 **Coverage:**
+
 - ARIA labels on all interactive elements
 - Proper ARIA roles (dialog, menu, button)
 - Tool configuration dropdowns properly labeled
@@ -359,6 +376,7 @@ Sample one tool per category:
 - No empty links or buttons
 
 **Mobile:**
+
 - Sidebar tests skipped (hidden by default)
 
 ---
@@ -379,31 +397,37 @@ Sample one tool per category:
 ### Component Accessibility
 
 **Button Touch Targets:**
+
 - 44px minimum via `size="icon-touch"` variant
 - Meets WCAG 2.5.5 Target Size requirement
 
 **Mobile Header:**
+
 - All buttons properly labeled:
   - "Open navigation menu"
   - "Search tools"
   - "Toggle theme"
 
 **Code Editor:**
+
 - Semantic `<section>` element
 - Unique IDs with aria-labelledby
 - Screen reader announces editor purpose
 
 **Command Menu:**
+
 - Input labeled "Search tools"
 - Focus trap when open
 - Escape to close
 
 **Navigation:**
+
 - All links have accessible names (text/aria-label/img alt)
 - Proper heading hierarchy
 - Skip links available
 
 **Color Contrast:**
+
 - CategoryBackLink: 5.5+:1 ratio
 - NavigationList: 5.5+:1 ratio (dark mode)
 - All text exceeds 4.5:1 minimum
@@ -411,6 +435,7 @@ Sample one tool per category:
 ### CodeMirror Handling
 
 **Approach:**
+
 - 3rd-party library internals excluded from axe scans
 - Wrapper uses semantic `<section>` element
 - Proper ARIA labeling via aria-labelledby
@@ -418,6 +443,7 @@ Sample one tool per category:
 - Accessible to screen readers
 
 **Why Exclude Internals:**
+
 - CodeMirror manages its own ARIA attributes
 - Scanning internals causes false positives
 - Wrapper provides sufficient accessibility context
@@ -440,31 +466,37 @@ Sample one tool per category:
 ### Component Accessibility
 
 **Button Touch Targets:**
+
 - 44px minimum via `size="icon-touch"` variant
 - Meets WCAG 2.5.5 Target Size requirement
 
 **Mobile Header:**
+
 - All buttons properly labeled:
   - "Open navigation menu"
   - "Search tools"
   - "Toggle theme"
 
 **Code Editor:**
+
 - Semantic `<section>` element
 - Unique IDs with aria-labelledby
 - Screen reader announces editor purpose
 
 **Command Menu:**
+
 - Input labeled "Search tools"
 - Focus trap when open
 - Escape to close
 
 **Navigation:**
+
 - All links have accessible names (text/aria-label/img alt)
 - Proper heading hierarchy
 - Skip links available
 
 **Color Contrast:**
+
 - CategoryBackLink: 5.5+:1 ratio
 - NavigationList: 5.5+:1 ratio (dark mode)
 - All text exceeds 4.5:1 minimum
@@ -472,6 +504,7 @@ Sample one tool per category:
 ### CodeMirror Handling
 
 **Approach:**
+
 - 3rd-party library internals excluded from axe scans
 - Wrapper uses semantic `<section>` element
 - Proper ARIA labeling via aria-labelledby
@@ -479,6 +512,7 @@ Sample one tool per category:
 - Accessible to screen readers
 
 **Why Exclude Internals:**
+
 - CodeMirror manages its own ARIA attributes
 - Scanning internals causes false positives
 - Wrapper provides sufficient accessibility context
@@ -490,19 +524,23 @@ Sample one tool per category:
 ### E2E Test Failures
 
 **Test Videos:**
+
 - Check `test-results/` folder for videos (saved on failure)
 - Videos show exact user flow and failure point
 
 **Interactive Debugging:**
+
 ```bash
 pnpm test:e2e --ui
 ```
+
 - Step through tests
 - Pause execution
 - Inspect elements
 - View console logs
 
 **Production Build:**
+
 ```bash
 # Verify build exists
 ls -la .next/
@@ -517,6 +555,7 @@ pnpm build && PORT=3333 pnpm start
 ### Port Already in Use
 
 **Kill Process:**
+
 ```bash
 lsof -ti:3333 | xargs kill
 ```
@@ -527,11 +566,13 @@ Edit `playwright.config.ts` baseURL to use different port
 ### Timeout Issues
 
 **Increase Timeouts:**
+
 - Edit `playwright.config.ts` if tests fail on slow machines
 - Check network tab for slow API calls
 - Verify no unnecessary network requests
 
 **Common Causes:**
+
 - Slow build process
 - Heavy AI content generation (should be disabled in tests)
 - Network issues
@@ -540,36 +581,43 @@ Edit `playwright.config.ts` baseURL to use different port
 ### Mobile Test Issues
 
 **Keyboard Tests:**
+
 - Automatically skipped on mobile (touch devices don't have keyboards)
 - This is expected behavior
 
 **Sidebar Tests:**
+
 - Skipped on mobile (hidden by default)
 - Mobile uses navigation drawer instead
 
 **Touch Target Failures:**
+
 - Verify buttons use `size="icon-touch"` (44px minimum)
 - Check mobile viewport configuration
 
 ### Accessibility Violations
 
 **Debug Locally:**
+
 ```bash
 pnpm test:e2e:ui  # Interactive mode
 ```
 
 **Browser Extension:**
+
 - Install axe DevTools browser extension
 - Run manual scans on failing pages
 - View detailed violation reports
 
 **Common Issues:**
+
 - **Color Contrast:** Check with browser DevTools color picker
 - **Missing Labels:** Verify aria-label or aria-labelledby
 - **Focus Indicators:** Ensure visible focus states
 - **Heading Hierarchy:** Don't skip levels (h1 → h2 → h3)
 
 **CodeMirror:**
+
 - Remember: Internals (.cm-content, .cm-scroller) are excluded
 - Wrapper must have proper ARIA labeling
 - Check section element has aria-labelledby
@@ -577,21 +625,25 @@ pnpm test:e2e:ui  # Interactive mode
 ### Lighthouse Failures
 
 **Performance Issues:**
+
 - Check bundle size (`pnpm analyze`)
 - Verify images optimized
 - Check for large 3rd-party scripts
 
 **Accessibility Score:**
+
 - Run E2E accessibility tests first
 - Lighthouse may catch different issues
 - Manual testing recommended
 
 **Best Practices:**
+
 - Console errors/warnings
 - HTTP/HTTPS mixed content
 - Browser errors
 
 **SEO Score:**
+
 - Missing meta descriptions
 - Missing title tags
 - Robots.txt issues
@@ -600,6 +652,7 @@ pnpm test:e2e:ui  # Interactive mode
 ### Test Flakiness
 
 **Common Causes:**
+
 - Using `waitForTimeout()` instead of waiting for actual conditions
 - Checking CodeMirror's internal DOM state (`.toBeEmpty()`, `.textContent()`)
 - Testing implementation details instead of user-facing behavior
@@ -607,6 +660,7 @@ pnpm test:e2e:ui  # Interactive mode
 - State pollution between tests
 
 **Solutions:**
+
 - **Replace `waitForTimeout()`** with behavior checks (`toBeVisible()`, `toBeEnabled()`, `toHaveAttribute()`)
 - **Avoid CodeMirror internals** - Test button states, toasts, and badges instead
 - **Use `waitForLoadState('networkidle')`** after navigation
@@ -616,6 +670,7 @@ pnpm test:e2e:ui  # Interactive mode
 - **Use keyboard shortcuts** to clear editors (`Meta+A` + `Backspace`)
 
 **Pattern Replacements:**
+
 ```typescript
 // Before (flaky) → After (robust)
 await page.waitForTimeout(1000) → await expect(toast).toBeVisible()
@@ -714,6 +769,7 @@ await inputEditor.press("Backspace");
 ### Writing E2E Tests
 
 **Use Page Objects:**
+
 ```typescript
 // Good: Reusable selectors
 const selectors = {
@@ -726,6 +782,7 @@ await page.locator('button.format-btn').click();
 ```
 
 **Wait for Conditions:**
+
 ```typescript
 // Good: Wait for element state
 await expect(page.locator('.output')).toBeVisible();
@@ -735,6 +792,7 @@ await page.waitForTimeout(1000);
 ```
 
 **Use Test IDs:**
+
 ```typescript
 // In component
 <button data-testid="format-button">Format</button>
@@ -746,17 +804,20 @@ await page.locator('[data-testid="format-button"]').click();
 ### Writing Accessibility Tests
 
 **Test Real User Scenarios:**
+
 - Tab through entire page
 - Use screen reader navigation patterns
 - Test keyboard shortcuts
 - Verify focus management
 
 **Test Both Modes:**
+
 - Light and dark mode
 - Desktop and mobile viewports
 - With and without JavaScript
 
 **Don't Over-Exclude:**
+
 - Only exclude truly 3rd-party internals
 - Your wrapper code should be tested
 - Use exclusions sparingly
@@ -764,6 +825,7 @@ await page.locator('[data-testid="format-button"]').click();
 ### Writing Unit Tests
 
 **Test Server Actions Directly:**
+
 ```typescript
 // Good: Test the actual function
 const result = await formatTypescript(input, config);
@@ -773,12 +835,14 @@ render(<Transformer />);
 ```
 
 **Test Edge Cases:**
+
 - Empty input
 - Invalid syntax
 - Extreme values
 - Malformed data
 
 **Keep Tests Fast:**
+
 - No network calls
 - No file system operations
 - Mock heavy dependencies
@@ -790,19 +854,23 @@ render(<Transformer />);
 ### E2E Test Failures
 
 **Test Videos:**
+
 - Check `test-results/` folder for videos (saved on failure)
 - Videos show exact user flow and failure point
 
 **Interactive Debugging:**
+
 ```bash
 pnpm test:e2e --ui
 ```
+
 - Step through tests
 - Pause execution
 - Inspect elements
 - View console logs
 
 **Production Build:**
+
 ```bash
 # Verify build exists
 ls -la .next/
@@ -817,6 +885,7 @@ pnpm build && PORT=3333 pnpm start
 ### Port Already in Use
 
 **Kill Process:**
+
 ```bash
 lsof -ti:3333 | xargs kill
 ```
@@ -827,11 +896,13 @@ Edit `playwright.config.ts` baseURL to use different port
 ### Timeout Issues
 
 **Increase Timeouts:**
+
 - Edit `playwright.config.ts` if tests fail on slow machines
 - Check network tab for slow API calls
 - Verify no unnecessary network requests
 
 **Common Causes:**
+
 - Slow build process
 - Heavy AI content generation (should be disabled in tests)
 - Network issues
@@ -840,36 +911,43 @@ Edit `playwright.config.ts` baseURL to use different port
 ### Mobile Test Issues
 
 **Keyboard Tests:**
+
 - Automatically skipped on mobile (touch devices don't have keyboards)
 - This is expected behavior
 
 **Sidebar Tests:**
+
 - Skipped on mobile (hidden by default)
 - Mobile uses navigation drawer instead
 
 **Touch Target Failures:**
+
 - Verify buttons use `size="icon-touch"` (44px minimum)
 - Check mobile viewport configuration
 
 ### Accessibility Violations
 
 **Debug Locally:**
+
 ```bash
 pnpm test:e2e:ui  # Interactive mode
 ```
 
 **Browser Extension:**
+
 - Install axe DevTools browser extension
 - Run manual scans on failing pages
 - View detailed violation reports
 
 **Common Issues:**
+
 - **Color Contrast:** Check with browser DevTools color picker
 - **Missing Labels:** Verify aria-label or aria-labelledby
 - **Focus Indicators:** Ensure visible focus states
 - **Heading Hierarchy:** Don't skip levels (h1 → h2 → h3)
 
 **CodeMirror:**
+
 - Remember: Internals (.cm-content, .cm-scroller) are excluded
 - Wrapper must have proper ARIA labeling
 - Check section element has aria-labelledby
@@ -877,21 +955,25 @@ pnpm test:e2e:ui  # Interactive mode
 ### Lighthouse Failures
 
 **Performance Issues:**
+
 - Check bundle size (`pnpm analyze`)
 - Verify images optimized
 - Check for large 3rd-party scripts
 
 **Accessibility Score:**
+
 - Run E2E accessibility tests first
 - Lighthouse may catch different issues
 - Manual testing recommended
 
 **Best Practices:**
+
 - Console errors/warnings
 - HTTP/HTTPS mixed content
 - Browser errors
 
 **SEO Score:**
+
 - Missing meta descriptions
 - Missing title tags
 - Robots.txt issues
@@ -900,6 +982,7 @@ pnpm test:e2e:ui  # Interactive mode
 ### Test Flakiness
 
 **Common Causes:**
+
 - Using `waitForTimeout()` instead of waiting for actual conditions
 - Checking CodeMirror's internal DOM state (`.toBeEmpty()`, `.textContent()`)
 - Testing implementation details instead of user-facing behavior
@@ -907,6 +990,7 @@ pnpm test:e2e:ui  # Interactive mode
 - State pollution between tests
 
 **Solutions:**
+
 - **Replace `waitForTimeout()`** with behavior checks (`toBeVisible()`, `toBeEnabled()`, `toHaveAttribute()`)
 - **Avoid CodeMirror internals** - Test button states, toasts, and badges instead
 - **Use `waitForLoadState('networkidle')`** after navigation
@@ -916,6 +1000,7 @@ pnpm test:e2e:ui  # Interactive mode
 - **Use keyboard shortcuts** to clear editors (`Meta+A` + `Backspace`)
 
 **Pattern Replacements:**
+
 ```typescript
 // Before (flaky) → After (robust)
 await page.waitForTimeout(1000) → await expect(toast).toBeVisible()
@@ -929,16 +1014,19 @@ await editor.fill("") → await editor.press("Meta+A"); await editor.press("Back
 ### When to Update Tests
 
 **Adding Features:**
+
 - Add E2E tests for new user flows
 - Add accessibility tests for new components
 - Update unit tests for new functions
 
 **Changing UI:**
+
 - Update selectors if test IDs change
 - Update accessibility tests if ARIA changes
 - Update mobile tests if responsive behavior changes
 
 **Refactoring:**
+
 - Tests should still pass after refactoring
 - If tests break, they may be too brittle
 - Consider using more stable selectors
@@ -946,17 +1034,20 @@ await editor.fill("") → await editor.press("Meta+A"); await editor.press("Back
 ### Keeping Tests Fast
 
 **Unit Tests:**
+
 - Should run in seconds
 - No external dependencies
 - Mock everything
 
 **E2E Tests:**
+
 - Run against production build (faster than dev)
 - Disable AI content generation (via DISABLE_AI=true)
 - Use sequential workers locally (prevents conflicts)
 - Use parallel workers in CI (faster overall)
 
 **Lighthouse:**
+
 - Test representative pages only
 - Don't test every single page
 - Cache is your friend
@@ -964,6 +1055,7 @@ await editor.fill("") → await editor.press("Meta+A"); await editor.press("Back
 ### Test Organization
 
 **File Structure:**
+
 ```
 tests/e2e/
 ├── navigation.spec.ts       # Navigation flows
@@ -978,6 +1070,7 @@ tests/e2e/
 ```
 
 **Naming Conventions:**
+
 - `*.spec.ts` for E2E tests
 - `*.test.ts` for unit tests
 - Descriptive names that match feature
@@ -994,6 +1087,7 @@ All tests run automatically in CI via `.github/workflows/ci.yml`. The workflow u
 **Stage 3 (Parallel)** - E2E tests, Lighthouse CI, metadata verification
 
 **Environment Variables:**
+
 - `VERCEL_PROJECT_PRODUCTION_URL=localhost:3333` is set during the build job (Stage 2)
 - This ensures OpenGraph URLs use the correct base URL for metadata generation
 - Required because OpenGraph protocol mandates absolute URLs
@@ -1005,6 +1099,7 @@ See `.github/workflows/ci.yml` for complete configuration details.
 ## Additional Resources
 
 ### Documentation
+
 - [Playwright Docs](https://playwright.dev)
 - [Vitest Docs](https://vitest.dev)
 - [axe-core Rules](https://github.com/dequelabs/axe-core/blob/develop/doc/rule-descriptions.md)
@@ -1012,11 +1107,13 @@ See `.github/workflows/ci.yml` for complete configuration details.
 - [Lighthouse Docs](https://developer.chrome.com/docs/lighthouse/)
 
 ### Tools
+
 - [axe DevTools Browser Extension](https://www.deque.com/axe/browser-extensions/)
 - [Playwright Inspector](https://playwright.dev/docs/debug#playwright-inspector)
 - [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
 
 ### WCAG Resources
+
 - [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
 - [WebAIM Keyboard Testing](https://webaim.org/articles/keyboard/)
 - [WebAIM Screen Reader Testing](https://webaim.org/articles/screenreader_testing/)

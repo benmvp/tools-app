@@ -46,6 +46,6 @@ These contracts define implementation expectations for Moni as the app expands f
 - [../app/savings-investing/[slug]/page.tsx](../app/savings-investing/[slug]/page.tsx)
 - [../components/SimpleInterestCalculator.tsx](../components/SimpleInterestCalculator.tsx)
 - [../app/savings-investing/actions.ts](../app/savings-investing/actions.ts)
-- [../__tests__/tools-data.test.ts](../__tests__/tools-data.test.ts)
+- [../**tests**/tools-data.test.ts](../__tests__/tools-data.test.ts)
 - [moni-spec.md](moni-spec.md)
 - [../../../README.md](../../../README.md)

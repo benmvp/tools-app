@@ -54,15 +54,15 @@ restate or fork it here.
 Resolve IDs dynamically with `gh` each run, using the fixed names above:
 
 1. Resolve project by title:
-    - `gh project list --owner benmvp --limit 100 --format json`
-    - Select the project where `title == "AI Harness"` and capture both:
-      - `projectNumber` from `number` (used by `gh project field-list`)
-      - `projectId` from `id` (used by `gh project item-edit --project-id`)
+   - `gh project list --owner benmvp --limit 100 --format json`
+   - Select the project where `title == "AI Harness"` and capture both:
+     - `projectNumber` from `number` (used by `gh project field-list`)
+     - `projectId` from `id` (used by `gh project item-edit --project-id`)
 2. Resolve field and option IDs:
-    - `gh project field-list <projectNumber> --owner benmvp --format json`
-    - Capture:
-      - `priorityFieldId` for field `Priority`
-      - `p0OptionId`, `p1OptionId`, `p2OptionId` for options `P0`, `P1`, `P2`
+   - `gh project field-list <projectNumber> --owner benmvp --format json`
+   - Capture:
+     - `priorityFieldId` for field `Priority`
+     - `p0OptionId`, `p1OptionId`, `p2OptionId` for options `P0`, `P1`, `P2`
 3. Fail fast if any required project/field/option name is missing.
 
 Status option IDs are deliberately not resolved. This skill does not write the
@@ -74,27 +74,27 @@ name for filtering.
 1. Read `.agents/workflow-criteria/REFINEMENT_CRITERIA.md`.
 2. Discover project and field/option IDs from fixed names.
 3. Query `AI Harness` items in `Status=Backlog` that have none of
-  `validated-refinement`, `blocked`, or `parked`, then only process items whose
-  linked issue belongs to `benmvp/tools-app`.
+   `validated-refinement`, `blocked`, or `parked`, then only process items whose
+   linked issue belongs to `benmvp/tools-app`.
 4. Skip draft items for labeling/commenting; only mutate issue-backed items.
 5. Read the full comment history for each item, oldest to newest, including any
-  prior Planning Brief and validation comments. See
-  [Reading prior comments](#reading-prior-comments).
+   prior Planning Brief and validation comments. See
+   [Reading prior comments](#reading-prior-comments).
 6. Analyze relevant codebase areas to reduce unknowns and produce actionable
-  de-risk next steps.
+   de-risk next steps.
 7. Evaluate feasibility and capture rationale.
 8. Rank by priority using impact, effort, urgency, and strategic alignment.
 9. Post a structured refinement comment using the Planning Brief template,
-  starting with the `<!-- agent:planning-brief -->` marker.
+   starting with the `<!-- agent:planning-brief -->` marker.
 10. Map score to `Priority` and update the project `Priority` field (`P0`/`P1`/`P2`).
 11. Add issue-type label (`enhancement`, `bug`, `documentation`, or `question`).
 12. Add the `agent-refined` label to processed issues.
 13. Add exactly one area label (`codemata`, `moni`, `convertly`, `skills`, or
-  `infra`) when one clearly applies and it is not already present.
+    `infra`) when one clearly applies and it is not already present.
 14. Record in the Planning Brief whether every criterion is met, so the validator
-  has an explicit claim to audit.
+    has an explicit claim to audit.
 15. If the criteria are not met, record the unmet criteria and what would resolve
-  them. Do **not** apply `blocked`; that label is only for external blockers.
+    them. Do **not** apply `blocked`; that label is only for external blockers.
 16. Return a concise triage summary with actions taken and any blockers.
 
 Items stay in `Backlog` throughout. An item refined to completion sits in
@@ -116,9 +116,9 @@ When a comment whose marker begins with `<!-- agent:refinement-validation-fail`
 1. Take the most recent one and treat every gap it cites as a required input.
 2. Address each gap explicitly in the new Planning Brief.
 3. Do **not** declare the criteria met while any cited gap is unaddressed.
-  Re-posting a near-identical brief just gets the item rejected again.
+   Re-posting a near-identical brief just gets the item rejected again.
 4. If a gap can only be answered by a human, say so in the brief and record the
-  criteria as unmet.
+   criteria as unmet.
 
 ## Planning Brief template
 
@@ -264,16 +264,16 @@ Assign at most one area label per processed issue, using this precedence. The
 order matters because agent tooling and repo tooling genuinely overlap.
 
 1. `skills`: Agent skill definitions, workflow criteria, prompts, or anything
-  under `.agents/`.
+   under `.agents/`.
 2. `infra`: Turborepo, Biome, CI/CD workflows, Vercel or deployment config,
-  dependency management, and other build or repo tooling.
+   dependency management, and other build or repo tooling.
 3. `codemata`: Issue clearly references `apps/codemata`, Codemata features,
-  Codemata routes/tools, or Codemata UI/content.
+   Codemata routes/tools, or Codemata UI/content.
 4. `moni`: Issue clearly references `apps/moni`, Moni features, or Moni docs.
 5. `convertly`: Issue clearly references `apps/convertly`, Convertly features,
-  or Convertly docs.
+   or Convertly docs.
 6. No area label: Cross-cutting work spanning several areas, ambiguous ownership,
-  or more than one app without a primary owner.
+   or more than one app without a primary owner.
 
 If an area label is applicable, first check existing labels and only add it when
 missing. If multiple areas are mentioned, choose one only when a clear primary

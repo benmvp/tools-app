@@ -60,5 +60,5 @@ Codemata is the live developer-tools app in Tools App. It provides browser-acces
 - [../app/viewers/actions.ts](../app/viewers/actions.ts)
 - [../lib/ai/helpers.ts](../lib/ai/helpers.ts)
 - [../lib/ai/generate.ts](../lib/ai/generate.ts)
-- [../__tests__/tools-data.test.ts](../__tests__/tools-data.test.ts)
+- [../**tests**/tools-data.test.ts](../__tests__/tools-data.test.ts)
 - [../README.md](../README.md)

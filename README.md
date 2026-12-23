@@ -4,11 +4,11 @@ A **pnpm monorepo** of three Next.js applications providing free developer tools
 
 ## Apps
 
-| App | Status | Description | Port |
-|-----|--------|-------------|------|
+| App                            | Status                                     | Description                                                                       | Port |
+| ------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------- | ---- |
 | **[Codemata](apps/codemata/)** | ✅ **[Live](https://codemata.benmvp.com)** | Code formatters, minifiers, validators, encoders, generators & viewers (23 tools) | 3001 |
-| **Moni** | 🔨 In Development | Financial calculators (Phase 0 scaffold + simple interest) | 3002 |
-| **Convertly** | 🚧 Planned | Unit converters | 3003 |
+| **Moni**                       | 🔨 In Development                          | Financial calculators (Phase 0 scaffold + simple interest)                        | 3002 |
+| **Convertly**                  | 🚧 Planned                                 | Unit converters                                                                   | 3003 |
 
 👉 **See [apps/codemata/README.md](apps/codemata/README.md) for detailed documentation**
 
@@ -21,6 +21,10 @@ pnpm install
 # Run all apps (or cd apps/codemata && pnpm dev)
 pnpm dev
 ```
+
+## Formatting
+
+Run `pnpm format` to format code and Markdown, or `pnpm format:check` to check formatting without modifying files. Markdown formatting preserves frontmatter and fenced code examples.
 
 ## Documentation
 

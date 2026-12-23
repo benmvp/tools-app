@@ -50,6 +50,7 @@ export const ALL_TOOLS = {
 ```
 
 **Problems:**
+
 - No display names → must hardcode "Formatters" everywhere
 - No URLs → must hardcode "/formatters" everywhere
 - No descriptions → must hardcode category descriptions
@@ -63,6 +64,7 @@ export const ALL_TOOLS = {
 ### Files That Access ALL_TOOLS (Comprehensive Audit)
 
 #### 1. **Direct Tool Iteration** (6 files)
+
 - `app/page.tsx` - Home page sections (hardcoded headings + descriptions)
 - `components/CommandMenu.tsx` - Search categories (hardcoded filters)
 - `app/sitemap.ts` - Category pages (hardcoded URLs)
@@ -71,10 +73,12 @@ export const ALL_TOOLS = {
 - `lib/ai/helpers.ts` - getAllAvailableTools() (manual concatenation)
 
 #### 2. **Metadata Generation** (2 files)
+
 - `scripts/verify-metadata.ts` - Count tools per category
 - `app/page.tsx` - Total tool count for OG image
 
 #### 3. **Icon Mapping** (1 file)
+
 - `components/CommandMenu.tsx` - Flatten ALL_TOOLS to create ICON_MAP
 
 ### Current Usage Patterns
@@ -196,15 +200,15 @@ export function getTotalToolCount(): number {
 
 ### Benefits of This Approach
 
-| Aspect | Before | After |
-|--------|--------|-------|
-| **Adding new category** | Update 5+ files | Update 1 object in tools-data.ts |
-| **Category name** | Hardcoded 10+ times | Defined once in `label` |
-| **Category URL** | Hardcoded everywhere | Defined once in `url` |
-| **Category order** | Alphabetical or manual | Controlled via `order` field |
-| **Maintenance** | High (easy to forget files) | Low (automatic everywhere) |
-| **Type safety** | Partial | Full (ToolCategory interface) |
-| **Discoverability** | Must know all files | Single file to update |
+| Aspect                  | Before                      | After                            |
+| ----------------------- | --------------------------- | -------------------------------- |
+| **Adding new category** | Update 5+ files             | Update 1 object in tools-data.ts |
+| **Category name**       | Hardcoded 10+ times         | Defined once in `label`          |
+| **Category URL**        | Hardcoded everywhere        | Defined once in `url`            |
+| **Category order**      | Alphabetical or manual      | Controlled via `order` field     |
+| **Maintenance**         | High (easy to forget files) | Low (automatic everywhere)       |
+| **Type safety**         | Partial                     | Full (ToolCategory interface)    |
+| **Discoverability**     | Must know all files         | Single file to update            |
 
 ---
 
@@ -227,6 +231,7 @@ export interface ToolCategory {
 ### Phase 2: Refactor ALL_TOOLS (lib/tools-data.ts)
 
 **Current:**
+
 ```typescript
 export const ALL_TOOLS = {
   formatters: ALL_FORMATTERS,
@@ -236,6 +241,7 @@ export const ALL_TOOLS = {
 ```
 
 **New:**
+
 ```typescript
 export const ALL_TOOLS: Record<string, ToolCategory> = {
   formatters: {
@@ -266,6 +272,7 @@ export function getTotalToolCount(): number {
 ### Phase 3: Update CommandMenu.tsx (Auto-generate categories)
 
 **Before (Manual categories):**
+
 ```tsx
 {searchQuery && (
   <>
@@ -281,6 +288,7 @@ export function getTotalToolCount(): number {
 ```
 
 **After (Automatic from ALL_TOOLS):**
+
 ```tsx
 {searchQuery && (
   <>
@@ -307,6 +315,7 @@ export function getTotalToolCount(): number {
 ### Phase 4: Update Home Page (app/page.tsx)
 
 **Before (Manual sections):**
+
 ```tsx
 {/* Formatters */}
 <section className="mb-16">
@@ -325,6 +334,7 @@ export function getTotalToolCount(): number {
 ```
 
 **After (Automatic loop):**
+
 ```tsx
 {getCategoriesByOrder().map(category => (
   <section key={category.id} className="mb-16">
@@ -348,6 +358,7 @@ export function getTotalToolCount(): number {
 ### Phase 5: Update Sitemap (app/sitemap.ts)
 
 **Before (Hardcoded categories):**
+
 ```typescript
 const categories: MetadataRoute.Sitemap = [
   {
@@ -371,6 +382,7 @@ const tools: MetadataRoute.Sitemap = Object.values(ALL_TOOLS)
 ```
 
 **After (Automatic from ALL_TOOLS):**
+
 ```typescript
 const categories: MetadataRoute.Sitemap = Object.values(ALL_TOOLS).map(category => ({
   url: getAppUrl(category.url),
@@ -401,6 +413,7 @@ This script has **significant hardcoded logic** that can be eliminated with cate
 #### 7.1: Dynamic Category Pages Array (Lines 418-424)
 
 **Before (Hardcoded):**
+
 ```typescript
 const pages = [
   { url: getAppUrl(), name: "Home" },
@@ -413,6 +426,7 @@ const pages = [
 ```
 
 **After (Auto-generated from ALL_TOOLS):**
+
 ```typescript
 const pages = [
   { url: getAppUrl(), name: "Home" },
@@ -428,6 +442,7 @@ const pages = [
 #### 7.2: Dynamic OG Image Validation (Lines 289-372)
 
 **Before (Massive if-else chain):**
+
 ```typescript
 // Home page validation
 if (metadata.url === getAppUrl() || metadata.url === `${getAppUrl()}/`) {
@@ -452,6 +467,7 @@ if (metadata.url === getAppUrl() || metadata.url === `${getAppUrl()}/`) {
 ```
 
 **After (Dynamic lookup):**
+
 ```typescript
 // Home page validation
 if (metadata.url === getAppUrl() || metadata.url === `${getAppUrl()}/`) {
@@ -479,6 +495,7 @@ if (metadata.url === getAppUrl() || metadata.url === `${getAppUrl()}/`) {
 ```
 
 **Benefits:**
+
 - Eliminates ~80 lines of duplicated if-else logic
 - Adding new category = zero changes needed
 - Uses category.label from single source of truth
@@ -487,6 +504,7 @@ if (metadata.url === getAppUrl() || metadata.url === `${getAppUrl()}/`) {
 #### 7.3: Structured Data Validation (Lines 352-362)
 
 **Before (Hardcoded paths):**
+
 ```typescript
 if (
   metadata.url.includes("/formatters/") ||
@@ -502,6 +520,7 @@ if (
 ```
 
 **After (Dynamic from ALL_TOOLS):**
+
 ```typescript
 // Check if this is a tool page (not home or category page)
 const isToolPage = Object.values(ALL_TOOLS).some(category =>
@@ -518,6 +537,7 @@ if (isToolPage && !metadata.structuredData) {
 ### Phase 8: Update AI Helpers (lib/ai/helpers.ts)
 
 **Before:**
+
 ```typescript
 export function getAllAvailableTools() {
   const formatters = ALL_FORMATTERS.map(...);
@@ -528,6 +548,7 @@ export function getAllAvailableTools() {
 ```
 
 **After:**
+
 ```typescript
 export function getAllAvailableTools() {
   return getAllTools().map(tool => ({
@@ -544,29 +565,35 @@ export function getAllAvailableTools() {
 ### Functional Requirements
 
 ✅ **No Breaking Changes**
+
 - All existing URLs work (category pages, tool pages)
 - All existing functionality preserved (search, navigation, sitemap)
 
 ✅ **Automatic Category Detection**
+
 - CommandMenu shows all categories without manual updates
 - Home page renders all category sections dynamically
 - Sitemap includes all category pages automatically
 
 ✅ **Single Update Point**
+
 - Adding new category = only updating `ALL_TOOLS` object in tools-data.ts
 - No changes needed to CommandMenu, home page, sitemap, or navigation
 
 ### Non-Functional Requirements
 
 ✅ **Type Safety**
+
 - ToolCategory interface enforces structure
 - TypeScript catches missing fields at compile time
 
 ✅ **Performance**
+
 - No performance degradation from new structure
 - Helper functions memoized if needed
 
 ✅ **Maintainability**
+
 - Code is easier to understand and modify
 - Clear documentation of category metadata
 
@@ -618,6 +645,7 @@ describe('Category-Driven Architecture', () => {
 ### Integration Tests (E2E)
 
 **Existing tests should pass without modification:**
+
 - `tests/e2e/navigation.spec.ts` - Category navigation
 - `tests/e2e/tools/*.spec.ts` - Tool pages
 - `tests/e2e/mobile.spec.ts` - Mobile navigation
@@ -656,9 +684,11 @@ test('CommandMenu shows all tool categories', async ({ page }) => {
 ## Edge Cases & Risks
 
 ### Edge Case 1: Empty Categories
+
 **Scenario:** What if a category has `comingSoon: true` for all tools?
 
 **Solution:** Filter in UI components:
+
 ```typescript
 {getCategoriesByOrder()
   .filter(category => category.tools.some(t => !t.comingSoon))
@@ -666,10 +696,13 @@ test('CommandMenu shows all tool categories', async ({ page }) => {
 ```
 
 ### Edge Case 2: Backward Compatibility
+
 **Risk:** Code expecting `ALL_TOOLS.formatters` to be `Tool[]` will break
 
 **Mitigation:**
+
 - Add deprecation helper:
+
   ```typescript
   // Temporary backward compat (remove in next major version)
   export const ALL_FORMATTERS_COMPAT = ALL_TOOLS.formatters.tools;
@@ -677,9 +710,11 @@ test('CommandMenu shows all tool categories', async ({ page }) => {
 - Update all files atomically in one PR
 
 ### Edge Case 3: Order Conflicts
+
 **Scenario:** Two categories have same `order` value
 
 **Solution:** TypeScript enum or validation:
+
 ```typescript
 export enum CategoryOrder {
   FORMATTERS = 1,
@@ -694,16 +729,20 @@ order: CategoryOrder.FORMATTERS,
 ```
 
 ### Risk 1: Scope Creep
+
 **Risk:** Temptation to add too many fields (icon, color, analytics, etc.)
 
 **Mitigation:** Start minimal (id, label, url, description, order, tools). Add fields in future PRs when needed.
 
 ### Risk 2: Performance Impact
+
 **Risk:** Sorting categories or flattening tools on every render
 
 **Mitigation:**
+
 - Memoize helper functions with `useMemo` in React components
 - Pre-compute at module level if needed:
+
   ```typescript
   const CATEGORIES_BY_ORDER = Object.values(ALL_TOOLS)
     .sort((a, b) => a.order - b.order);
@@ -760,17 +799,20 @@ export default function CategoryPage({ params }) {
 ## Implementation Checklist
 
 ### Pre-Implementation
+
 - [ ] Create feature branch: `git checkout -b category-driven-architecture`
 - [ ] Review current ALL_TOOLS usage (grep search completed ✅)
 - [ ] Identify all files that need updates (8 files identified ✅)
 
 ### Phase 1: Core Refactor
+
 - [ ] Add `ToolCategory` interface to `lib/types.ts`
 - [ ] Refactor `ALL_TOOLS` in `lib/tools-data.ts`
 - [ ] Add helper functions (getAllTools, getCategoriesByOrder, etc.)
 - [ ] Verify TypeScript compiles (`pnpm type-check`)
 
 ### Phase 2: Component Updates
+
 - [ ] Update `components/CommandMenu.tsx` (dynamic categories)
 - [ ] Update `app/page.tsx` (dynamic home sections)
 - [ ] Update `app/sitemap.ts` (dynamic category pages)
@@ -779,6 +821,7 @@ export default function CategoryPage({ params }) {
 - [ ] Update `scripts/verify-metadata.ts` (access .tools property)
 
 ### Phase 3: Testing
+
 - [ ] Run all quality checks (`pnpm format && pnpm lint && pnpm type-check`)
 - [ ] Write unit tests for helper functions
 - [ ] Run existing E2E tests (`pnpm test:e2e`)
@@ -786,11 +829,13 @@ export default function CategoryPage({ params }) {
 - [ ] Manual testing checklist (above)
 
 ### Phase 4: Documentation
+
 - [ ] Update `.github/copilot-instructions.md` with new patterns
 - [ ] Update `README.md` if needed
 - [ ] Add JSDoc comments to new interfaces/functions
 
 ### Phase 5: Deployment
+
 - [ ] Commit changes with detailed message
 - [ ] Push to GitHub and open PR
 - [ ] Review PR for any missed files
@@ -802,14 +847,14 @@ export default function CategoryPage({ params }) {
 
 ## Estimated Timeline
 
-| Phase | Duration | Cumulative |
-|-------|----------|------------|
-| Pre-implementation (review) | 30 min | 30 min |
-| Core refactor (types + tools-data) | 45 min | 1h 15min |
-| Component updates (6 files) | 90 min | 2h 45min |
-| Testing (unit + E2E + manual) | 60 min | 3h 45min |
-| Documentation | 15 min | 4h |
-| **Total** | **~4 hours** | |
+| Phase                              | Duration     | Cumulative |
+| ---------------------------------- | ------------ | ---------- |
+| Pre-implementation (review)        | 30 min       | 30 min     |
+| Core refactor (types + tools-data) | 45 min       | 1h 15min   |
+| Component updates (6 files)        | 90 min       | 2h 45min   |
+| Testing (unit + E2E + manual)      | 60 min       | 3h 45min   |
+| Documentation                      | 15 min       | 4h         |
+| **Total**                          | **~4 hours** |            |
 
 **Note:** This assumes no major issues discovered during testing. Add 1-2 hours buffer for edge cases.
 
@@ -818,6 +863,7 @@ export default function CategoryPage({ params }) {
 ## References
 
 ### Related Files
+
 - `lib/tools-data.ts` - Main registry to refactor
 - `lib/types.ts` - Type definitions
 - `components/CommandMenu.tsx` - Search/nav component
@@ -826,10 +872,12 @@ export default function CategoryPage({ params }) {
 - `lib/ai/helpers.ts` - AI content helpers
 
 ### Related Specs
+
 - `specs/phase-9-validators.md` - Similar refactor pattern
 - `.github/copilot-instructions.md` - Project conventions
 
 ### GitHub Issues
+
 - (Create issue when ready to implement)
 
 ---
