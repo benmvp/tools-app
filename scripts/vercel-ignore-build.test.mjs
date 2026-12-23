@@ -54,7 +54,11 @@ function decide(branch, env) {
 	return { status, output: stdout.trim() };
 }
 
-const preview = (branch) => decide(branch, { VERCEL_ENV: "preview" });
+const preview = (branch, previousSha = "") =>
+	decide(branch, {
+		VERCEL_ENV: "preview",
+		VERCEL_GIT_PREVIOUS_SHA: previousSha,
+	});
 const production = (previousSha) =>
 	decide("main", {
 		VERCEL_ENV: "production",
@@ -111,6 +115,28 @@ test("preview builds when a source file is renamed to Markdown", () => {
 	assertBuilds(preview("rename"), /apps\/demo\/page\.ts changed/);
 });
 
+test("preview builds when the last preview has a since-reverted app change", () => {
+	git("checkout", "--quiet", "-b", "reverted");
+	const previewed = commit("apps/demo/page.ts");
+	git("revert", "--no-edit", "HEAD");
+	const reverted = commit("README.md");
+	commit("docs.md");
+
+	assertBuilds(preview("reverted", previewed), /apps\/demo\/page\.ts changed/);
+	assertSkips(preview("reverted", reverted));
+});
+
+test("preview skips a Markdown-only branch rebased over app changes", () => {
+	git("checkout", "--quiet", "-b", "rebased");
+	const previewed = commit("README.md");
+	git("checkout", "--quiet", "main");
+	commit("apps/demo/page.ts");
+	git("checkout", "--quiet", "rebased");
+	git("rebase", "--quiet", "main");
+
+	assertSkips(preview("rebased", previewed));
+});
+
 test("production compares with the last successful deployment", () => {
 	const deployed = git("rev-parse", "HEAD");
 	const undeployed = commit("apps/demo/page.ts");
@@ -129,4 +155,8 @@ test("builds when there is no reliable comparison", () => {
 	assertBuilds(production(""), /could not compare/);
 	assertBuilds(production("0".repeat(40)), /could not compare/);
 	assertBuilds(decide("main", {}), /could not compare/);
+
+	git("checkout", "--quiet", "-b", "docs");
+	commit("docs.md");
+	assertBuilds(preview("docs", "0".repeat(40)), /could not compare/);
 });

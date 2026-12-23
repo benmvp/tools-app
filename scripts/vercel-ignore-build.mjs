@@ -20,7 +20,7 @@ function git(cwd, ...args) {
 }
 
 /** Vercel clones only recent commits, so fetch the history needed to compare. */
-function fetchProductionBranch(cwd, repoUrl) {
+function fetchProductionBranch({ cwd, env, repoUrl }) {
 	const isShallow = git(cwd, "rev-parse", "--is-shallow-repository") === "true";
 
 	git(
@@ -31,55 +31,70 @@ function fetchProductionBranch(cwd, repoUrl) {
 		...(isShallow ? ["--unshallow"] : []),
 		repoUrl,
 		PRODUCTION_BRANCH,
+		// A force push can leave the last deployed commit outside the branch.
+		...(env.VERCEL_GIT_PREVIOUS_SHA ? [env.VERCEL_GIT_PREVIOUS_SHA] : []),
 	);
 
 	return git(cwd, "rev-parse", "FETCH_HEAD");
 }
 
-function getBaseCommit({ cwd, env, repoUrl }) {
+/** Returns the `[from, to]` commits to compare, starting with this deployment. */
+function getComparisons({ cwd, env, repoUrl }) {
+	const previousSha = env.VERCEL_GIT_PREVIOUS_SHA;
+
 	if (env.VERCEL_ENV === "production") {
 		// Comparing with the last successful deployment, rather than the previous
 		// commit, keeps app changes from a failed deployment from being skipped.
-		if (!env.VERCEL_GIT_PREVIOUS_SHA) {
+		if (!previousSha) {
 			throw new Error("no previous production deployment to compare with");
 		}
-		fetchProductionBranch(cwd, repoUrl);
-		return env.VERCEL_GIT_PREVIOUS_SHA;
+		fetchProductionBranch({ cwd, env, repoUrl });
+		return [[previousSha, "HEAD"]];
 	}
 
 	if (env.VERCEL_ENV === "preview") {
-		return git(cwd, "merge-base", fetchProductionBranch(cwd, repoUrl), "HEAD");
+		const productionSha = fetchProductionBranch({ cwd, env, repoUrl });
+		// The last preview is checked too: if it has app changes that the branch
+		// has since reverted, skipping would leave them live on the preview URL.
+		return ["HEAD", ...(previousSha ? [previousSha] : [])].map((commit) => [
+			git(cwd, "merge-base", productionSha, commit),
+			commit,
+		]);
 	}
 
 	throw new Error(`unexpected VERCEL_ENV "${env.VERCEL_ENV ?? ""}"`);
 }
 
+function getChangedFiles(cwd, from, to) {
+	// --no-renames lists both paths, so renaming `a.ts` to `a.md` still builds.
+	return git(cwd, "diff", "--no-renames", "--name-only", "-z", from, to)
+		.split("\0")
+		.filter(Boolean);
+}
+
 function getBuildDecision({ cwd, env, repoUrl }) {
 	try {
-		const base = getBaseCommit({ cwd, env, repoUrl });
-		// --no-renames lists both paths, so renaming `a.ts` to `a.md` still builds.
-		const files = git(
-			cwd,
-			"diff",
-			"--no-renames",
-			"--name-only",
-			"-z",
-			base,
-			"HEAD",
-		)
-			.split("\0")
-			.filter(Boolean);
-		const otherFile = files.find((file) => !file.endsWith(".md"));
+		const comparisons = getComparisons({ cwd, env, repoUrl }).map(
+			([from, to]) => ({ from, to, files: getChangedFiles(cwd, from, to) }),
+		);
 
-		if (files.length === 0) {
-			return { skip: false, reason: `no changes since ${base}` };
+		for (const { from, to, files } of comparisons) {
+			const otherFile = files.find((file) => !file.endsWith(".md"));
+			if (otherFile) {
+				return {
+					skip: false,
+					reason: `${otherFile} changed between ${from} and ${to}`,
+				};
+			}
 		}
-		if (otherFile) {
-			return { skip: false, reason: `${otherFile} changed since ${base}` };
+
+		const [{ from, files }] = comparisons;
+		if (files.length === 0) {
+			return { skip: false, reason: `no changes since ${from}` };
 		}
 		return {
 			skip: true,
-			reason: `only Markdown changed since ${base} (files: ${files.length})`,
+			reason: `only Markdown changed since ${from} (files: ${files.length})`,
 		};
 	} catch (error) {
 		return { skip: false, reason: `could not compare: ${error.message}` };

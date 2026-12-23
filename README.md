@@ -30,10 +30,12 @@ Run `pnpm format` to format code and Markdown, or `pnpm format:check` to check f
 
 Vercel deploys each app from its own project. Changes that only touch `.md` files skip the deployment, while GitHub Actions still runs. Each app's `vercel.json` runs [scripts/vercel-ignore-build.mjs](scripts/vercel-ignore-build.mjs), which compares:
 
-- **Preview:** the whole branch with where it left `main`. A docs-only PR stacked on a PR with app changes still builds.
+- **Preview:** the whole branch with where it left `main`. A docs-only PR stacked on a PR with app changes still builds, and so does a branch whose last preview has app changes it has since reverted.
 - **Production:** `main` with the last successful production deployment.
 
-If the comparison fails, the app builds. The script needs **Enable access to System Environment Variables** turned on in each Vercel project.
+Separately, Vercel's **Skip deployment** setting (under **Root Directory**) should be on for each project so that a change to one app doesn't deploy the other. It relies on every `package.json` in the workspace, including the root one, having a unique `name`.
+
+If the script's comparison fails, the app builds. The script needs **Enable access to System Environment Variables** turned on in each Vercel project.
 
 To force a skipped deployment, select **Redeploy** in Vercel and clear **Use project's Ignore Build Step**. If an app starts using Markdown as content, update the script so those files trigger a build.
 
