@@ -1,0 +1,110 @@
+## Context
+
+- **Issue:** [#64 - Fix Moni E2E tests and run them in CI](https://github.com/benmvp/tools-app/issues/64)
+- **Problem statement:** Moni's desktop Playwright suite is not run in CI. Current local runs include stale Codemata-specific expectations and at least one calculator input selector that no longer matches current Moni UI.
+- **Desired outcome:** Repair the Moni desktop E2E suite so it validates current Moni behavior, then build and run that suite in CI against a production Moni build with useful failure artifacts.
+- **Why now:** Moni regression coverage is currently absent from the CI gate, and local desktop failures were discovered during #44. Mobile coverage is explicitly separate work.
+
+## Scope
+
+- **In scope:**
+  - Run the Moni production build and desktop Firefox Playwright suite, then classify and fix or document every failure.
+  - Update stale selectors and expectations in `apps/moni/tests/e2e/`, including navigation, keyboard, command-menu, accessibility, SEO, and calculator coverage where behavior is incorrect.
+  - Preserve desktop-only Firefox coverage and keep mobile-only suites excluded from the new CI gate.
+  - Build Moni for production testing in CI and download or reuse the build for a dependent Moni desktop E2E job.
+  - Install Playwright browsers for Moni CI and upload the Playwright HTML report on failure.
+- **Out of scope:**
+  - Rebuilding the iPhone 13/mobile Playwright suite or adding new mobile coverage, as called out in #64.
+  - Fixing unrelated application behavior unless it is required to make a valid existing test reflect the intended Moni product behavior.
+  - Expanding the issue into #65's test-waiver workflow or changing development-validation behavior.
+- **Deferred follow-ups:** Moni mobile coverage and any unrelated product defects discovered outside the existing desktop suite remain separate issues.
+
+## Constraints
+
+- **Area ownership:** `moni`
+- **Technical constraints:**
+  - Moni's production test build is `pnpm build:test` in `apps/moni/package.json`.
+  - Moni's production server runs on port `3334` with `pnpm start`, and Playwright uses `apps/moni/playwright.config.ts`.
+  - The desktop CI target is the existing `firefox-desktop` project.
+  - CI changes belong in `.github/workflows/ci.yml` and must run only after successful builds and quality checks.
+- **Dependency constraints:** Internal dependencies are the existing Moni build, Playwright configuration, test files, and root CI workflow. No external service or secret is required.
+- **Human decisions required:** No external scope decision is identified. Any failure that cannot be classified from the test and current product behavior should be reported rather than silently waived.
+
+## Codebase touchpoints
+
+- **Relevant files:**
+  - `apps/moni/package.json`
+  - `apps/moni/playwright.config.ts`
+  - `apps/moni/tests/e2e/*.spec.ts`
+  - `.github/workflows/ci.yml`
+- **Relevant routes or modules:**
+  - Moni calculator routes and the shared navigation/command-menu components exercised by the Playwright suite.
+- **Known integration points:**
+  - `build:test` creates the production `.next` artifact.
+  - Playwright's `webServer` starts `pnpm start` on port `3334`.
+  - The existing CI build job uploads `.next` for Codemata only; Moni needs an additive build artifact and dependent E2E job.
+
+## Implementation plan
+
+1. **Phase 1: Baseline and classify**
+   - Run `pnpm build:test` and `pnpm test:e2e --project=firefox-desktop` from `apps/moni`.
+   - Capture all failing test titles, stacks, and traces/screenshots.
+   - Classify each failure as a stale selector/expectation, environment/configuration issue, or product regression.
+   - Done when every failure has an attributable category and an implementation target.
+2. **Phase 2: Repair desktop tests**
+   - Replace stale Codemata-oriented expectations and selectors with assertions against current Moni tools, routes, calculator inputs, command-menu results, and keyboard behavior.
+   - Preserve representative navigation, keyboard, command-menu, accessibility, SEO, and calculator coverage.
+   - Done when the `firefox-desktop` project passes against the production build.
+3. **Phase 3: Add Moni CI coverage**
+   - Add a Moni production build step/artifact to the CI build stage.
+   - Add a dependent Moni desktop E2E job that downloads the artifact, installs Firefox/Playwright dependencies, runs `pnpm test:e2e --project=firefox-desktop`, and uploads `apps/moni/playwright-report/` on failure.
+   - Keep mobile coverage out of the CI command.
+   - Done when a workflow-equivalent local run completes and the CI YAML has a deterministic build-to-E2E dependency.
+4. **Phase 4: Verification and handoff**
+   - Run targeted Moni unit/type/lint/format checks plus the production build and full desktop suite.
+   - Validate that CI workflow syntax and artifact paths reference existing files/directories.
+   - Done when all in-scope desktop tests pass and CI artifacts are configured correctly.
+
+## Verification plan
+
+- **Automated checks:**
+  - `pnpm build:test` in `apps/moni`
+  - `pnpm test:e2e --project=firefox-desktop` in `apps/moni`
+  - `pnpm lint`, `pnpm type-check`, and relevant unit tests in `apps/moni`
+  - CI workflow-equivalent build and E2E commands in the local environment
+- **Manual checks:**
+  - Inspect representative Playwright failures to distinguish stale tests from product regressions.
+  - Confirm the CI artifact is written under `apps/moni/playwright-report/` and the report contains the failed desktop run.
+- **Success signal:** The Moni `firefox-desktop` project passes against the production server, and CI builds Moni and runs the same desktop project without relying on mobile coverage.
+
+## Knowledge-base and documentation update
+
+- **Docs or knowledge updates required:**
+  - Update directly relevant testing/CI documentation if the repository's documented test strategy or Moni commands differ from the implementation.
+  - No app architecture document change is anticipated unless CI/build behavior is considered canonical in existing docs.
+- **Owner / task:** Implementer updates only docs directly contradicted or made incomplete by the new CI job.
+- **Required follow-up via `/living-docs-contract`:** Yes, after implementation if CI or testing architecture documentation changes; not before the code is validated.
+
+## Risks and assumptions
+
+- **Risks or unknowns:**
+  - Some failures may reveal real Moni product regressions rather than stale tests.
+  - The original local run may have environment-specific failures that do not reproduce in CI.
+  - Artifact naming and Next.js build restoration must preserve the Moni server's ability to start.
+- **Assumptions:**
+  - Desktop Firefox is the intended CI project, matching the existing Playwright configuration.
+  - `pnpm build:test` and `pnpm start` are sufficient for deterministic CI execution.
+  - Mobile suites may remain in the repository but are not part of this desktop CI gate.
+
+## Open questions
+
+1. No scope-changing open question is required at this stage. The implementer should classify the existing suite failures through baseline execution and report any product regression that needs separate triage.
+
+## Ready-for-development checklist
+
+- [x] brief fidelity confirmed
+- [x] codebase verification complete
+- [x] implementation phases defined
+- [x] verification strategy defined
+- [x] docs/knowledge updates called out
+- [x] scope boundary explicit
