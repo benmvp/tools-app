@@ -113,6 +113,7 @@ Reuse the issue's existing branch and draft PR. Do not create new ones, and leav
 4. If a gap needs a human decision or the latest scope question has not been answered, follow [Open question handling](#open-question-handling) and stop without posting `spec-ready`.
 5. Commit with `[skip ci]` and push to the same branch, using `gh stack push` if it is stack-managed. If a rejection exists, verify that the pushed head is a different commit descended from its evaluated revision. For question-only rework there is no failure ancestry check.
 6. Verify the GitHub identity used to post the handoff has repository `write`, `maintain`, or `admin` permission (the repository owner is accepted). Post this issue comment only after every cited gap and answered question is reflected in the spec, and the live PR head equals the full SHA in the marker:
+
    ```markdown
    <!-- agent:spec-ready issue=<number> pr=<pr-number> sha=<full-head-sha> fail=<latest-unresolved-rejection-id-or-none> question=<latest-unresolved-question-id-or-none> -->
    ## Spec reworked

@@ -204,17 +204,19 @@ transition recovery.
 
 For a pass or criteria-met external blocker, the validator first posts a trusted
 issue verdict record before changing status or labels. In addition to the PR,
-evaluated SHA, and trigger IDs, it contains a second machine-readable marker:
+evaluated SHA, issue snapshot, and trigger IDs, it contains a second
+machine-readable marker:
 
 ```text
-<!-- agent:spec-validation-promotion issue=N pr=P sha=SHA run=ID verdict=pass-or-blocked prior_status=STATUS prior_validated=yes-or-no prior_blocked=yes-or-no fail=ID-or-none question=ID-or-none -->
+<!-- agent:spec-validation-promotion issue=N pr=P sha=SHA run=ID verdict=pass-or-blocked prior_status=STATUS prior_validated=yes-or-no prior_blocked=yes-or-no fail=ID-or-none question=ID-or-none issue_edited=TIMESTAMP-or-none comment_cursor=ID-or-none -->
 ```
 
 `run` is unique; `prior_status` is `Planning` or `ReadyForDevelopment`.
 The prior label fields record whether `validated-spec` and `blocked` were
-present. The record includes enough criteria and blocker detail to recreate
-the PR review if interrupted. A verdict carrying this marker is not yet a
-completed validation. Legacy verdicts without it retain their prior semantics.
+present. The record also includes the complete issue comment snapshot described
+under [Staleness](#staleness), and enough criteria and blocker detail to
+recreate the PR review if interrupted. A verdict carrying this marker is not
+yet a completed validation. Legacy verdicts without it retain their prior semantics.
 
 `spec-promotion-pending` is true while such a record lacks a matching trusted
 `<!-- agent:spec-validation-promotion-settled issue=N record=COMMENT_ID result=applied -->`
@@ -227,16 +229,27 @@ not post another; the first trusted matching settlement is final. While pending,
 selection treats it as stale, regardless of its status or labels.
 
 For recovery, verify the record author, linked PR, and recorded PR revision as
-for failure recovery. If the live head still equals the recorded SHA, finish
-the recorded PR review and intended label and status updates idempotently,
-rechecking the head before each change and before settling. Post an `applied`
-settlement only after all updates are complete and the head still matches.
-If the head changed, do not promote: restore only status and gate-label changes
-made by this promotion to their recorded prior values, then post a `cancelled`
-settlement. Never remove provenance labels. If intervening human changes or
-incomplete evidence make ownership of a change uncertain, do not overwrite it
-or settle; stop for human review and leave the item in recovery. A new
-validation may be selected only after the cancellation is settled.
+for failure recovery. Before resuming any forward status or gate-label update,
+inspect the current status and labels and available project and issue history
+against the recorded prior state and this promotion's intended updates.
+If a human changed a status or gate label since the verdict, or the origin of
+a change cannot be established, do not overwrite it or settle; stop for human
+review and leave the item in recovery. The same check applies before each
+forward update and to normal uninterrupted promotion, not only to rollback.
+Current values alone cannot prove that no human changed and restored a value;
+if the necessary history is unavailable, require human confirmation.
+
+If the live head and issue snapshot still match and the gate-state check passes,
+finish the recorded PR review and intended label and status updates idempotently,
+rechecking the head and issue snapshot before each gate change and before
+settling. Post an `applied` settlement only after all updates are complete and
+the head and snapshot still match. If the head or issue snapshot changed, do
+not promote: restore only status and gate-label changes made by this promotion
+to their recorded prior values, then post a `cancelled` settlement. Never remove
+provenance labels. If intervening human changes or incomplete evidence make
+ownership of a change uncertain, do not overwrite it or settle; stop for human
+review and leave the item in recovery. A new validation may be selected only
+after the cancellation is settled.
 
 Each trusted successful validation, including a criteria-met external blocker,
 closes the unresolved rejection and question triggers it evaluated. Record
@@ -327,25 +340,42 @@ A `validated-spec` label goes stale when the underlying spec or issue context ch
 
 A validated item is stale when any of the following is true:
 
-- A `spec-promotion-pending` record exists.
+- A `validation-transition-pending` or `spec-promotion-pending` record exists.
 - The latest accepted verdict is a criteria-met blocked verdict and `blocked`
   is absent. A fresh pass is required after blocker clearance, even when the
   person clearing it also authored the blocked verdict.
-- `issue.lastEditedAt` is newer than the latest trusted pass or criteria-met blocked comment.
-- Any comment not authored by the validator is newer than that comment.
+- The issue edit timestamp or relevant comment snapshot differs from the
+  snapshot recorded in the latest accepted verdict.
 - The linked PR's current head differs from the full SHA recorded by the latest
   trusted pass or criteria-met blocked comment. A legacy record without a SHA is
   stale unless its evaluated SHA can be verified from its corresponding PR review.
 
+The validator captures the issue's `lastEditedAt` (including `null`) and all
+issue comments' numeric IDs and `updated_at` values before reading the issue
+context. After reading, it captures them again and stops without a verdict if
+they changed. The `comment_cursor` is the ID of the latest comment ordered by
+`(updated_at, numeric ID)`, or `none` when there are no comments. Store the full
+list of `(ID, updated_at)` pairs in the promotion verdict, not only the cursor,
+so edits or deletions of older comments are detectable.
+
+For comparison, exclude only the promotion's own trusted issue verdict and
+its exact matching trusted settlement, even if a different approved validator
+authored the settlement. Do not ignore other comments based on author: a human
+may use the same account as a validator. Any other new, edited, or deleted
+issue comment changes the snapshot. For a legacy accepted verdict without an
+issue snapshot, use the verdict timestamp: a later issue edit or any issue
+comment created or edited later makes it stale, except its own exact matching
+trusted settlement. If the necessary history cannot be verified, treat it as
+stale.
+
 The validator evaluates the spec at a captured full PR head SHA and rechecks
-the live head before publishing a verdict. If it changed, stop without
-publishing it. For a pass or blocked verdict, also recheck before each gate
-label or status change; if the head changed after recording the verdict, cancel
-through promotion recovery rather than leaving a partial promotion. A recorded
-failure instead follows the failure recovery procedure above. Record the SHA
-and trigger IDs in the issue pass or criteria-met blocked record; downstream
-selection must check `stale-spec` against the live head. These checks detect
-later pushes but are not an atomic lock against human changes.
+the live head and issue snapshot before publishing a verdict. If either changed,
+stop without publishing it. For a pass or blocked verdict, also recheck before
+each gate label or status change and before settlement; if either changed after
+recording the verdict, cancel through promotion recovery rather than leaving a
+partial promotion. A recorded failure instead follows the failure recovery
+procedure above. Downstream selection checks `stale-spec` against the recorded
+snapshot and live head. These checks are not an atomic lock against human changes.
 
 ## Rejection loop protection
 
