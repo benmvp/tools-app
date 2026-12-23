@@ -55,24 +55,25 @@ Resolve IDs dynamically with `gh` each run:
 
 In sweep mode, process an item when either is true:
 
-- `Status=Planning`, it has `agent-specced` and no `validated-spec`, `rework-pending` is false, and the rejection threshold has not been reached
+- A recorded `validation-transition-pending` failure needs idempotent recovery. This recovery only completes the already-recorded PR review, status, label, and settled-marker updates; it never re-evaluates the spec and takes precedence over `blocked`.
+- `Status=Planning`, it has `agent-specced` and no `validated-spec`, and `rework-pending`, `spec-question-pending`, and `validation-transition-pending` are all false; the rejection threshold has not been reached.
 - `Status="Ready for Development"` and it is `stale-spec` according to the staleness rules in `SPEC_CRITERIA.md`
 
-Never evaluate a `rework-pending` item, even when asked for it by number. Report it as awaiting `/spec` rework.
+Never evaluate a `rework-pending` or `spec-question-pending` item, even when asked for it by number. Report it as awaiting `/spec` rework. An explicit issue-number invocation may bypass the rejection threshold only after a valid `spec-ready` handoff and after `blocked` is cleared.
 
 This skill must work from issue-backed project items only. It does not infer work from PRs or branch names. Always skip non-issue or draft items and note them as skipped.
 
-Always skip items labeled `parked` and note them as skipped.
+Always skip items labeled `parked` and note them as skipped. The recorded-failure recovery path is the sole exception to the `blocked` exclusion: it may run while blocked to finish that already-recorded transition, but may not evaluate or publish a new outcome.
 
-Exclude `blocked` items from sweep selection. A human may clear the label after resolving an external dependency; the validator then re-evaluates the item before it proceeds.
+Exclude `blocked` items from normal sweep selection. A human may clear the label after resolving an external dependency; the validator then re-evaluates the item before it proceeds.
 
 ## Workflow
 
 1. Read `.agents/workflow-criteria/SPEC_CRITERIA.md`.
 2. Discover project and field IDs.
-3. Find the selected item.
+3. Find the selected item. If it has `validation-transition-pending`, do not read/evaluate the spec again. Read the recorded failure payload, check whether the matching PR fail review already exists at the recorded SHA (post it only if missing), idempotently apply its planned status and label updates, then post the matching settled marker. Return a recovery summary.
 4. Gather issue context, PR context, and comment history.
-5. Read the spec file and evaluate it against the issue and repo.
+5. Read the spec file and evaluate it against the issue and repo. For rework, verify the latest `spec-ready` marker identifies the current issue, linked PR, current full PR head SHA, and latest rejection/question comment IDs; verify its author has repository `write`, `maintain`, or `admin` permission (or is the repository owner), and verify the new head descends from the evaluated failure revision. When it cites a question, verify a later answer from the repository owner or an authorized maintainer exists before the handoff.
 6. Evaluate every criterion and record the verdict.
 7. Decide among pass, fail, or external blocker.
 8. Return a compact summary.
@@ -102,34 +103,27 @@ When all criteria pass:
 
 Any criterion unmet below the threshold:
 
-1. Post a fail review comment on the draft PR starting with `<!-- agent:spec-validation-fail round=N -->`.
-2. Name every failed criterion and what would resolve it.
+1. Record the rejection on the issue **before** changing project status or labels. Use one issue comment beginning with `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->`, where `SHA` is the evaluated PR head. Include the failed criteria, the resolution for each, and the circuit-breaker marker for the second or later rejection. This is the recovery payload and immediately prevents another validation run on that revision.
+2. Post a fail review comment on the draft PR beginning with the same marker. Name every failed criterion and what would resolve it.
 3. Set `Status` to `Planning`. This is a no-op for initial validation and returns a stale item from `Ready for Development` to the rework column.
-4. Remove `validated-spec` if present.
-5. Post a brief note on the issue after the project state updates:
+4. Remove `validated-spec` if present. For the second or later rejection, also apply `blocked`.
+5. After the PR review, status, labels, and any `blocked` state have all been updated, post `<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->` on the issue. This makes the item eligible for `/spec` rework.
+6. If interrupted before the settled marker, the next validator run finishes these same recorded updates idempotently without re-evaluating the spec or recording another rejection.
+7. The issue comment begins as follows; include the same failed criteria and resolutions as the PR review so an interrupted run can reconstruct the review:
 
    ```markdown
-   <!-- agent:spec-validation-fail round=N -->
+   <!-- agent:spec-validation-fail round=N pr=P sha=SHA -->
    ## Spec validation failed (Round N)
 
    - **Draft PR:** #<pr-number>
    - **Verdict:** Fail
    - **Status:** In `Planning` for rework. See PR review comments for details.
    ```
-6. Never remove provenance labels.
+8. Never remove provenance labels.
 
 ### Circuit breaker
 
-If this would be the second or later rejection:
-
-1. Post the fail review comment on the draft PR noting the circuit breaker tripped.
-2. Remove `validated-spec` if present.
-3. Set `Status` to `Planning`.
-4. Apply `blocked`.
-5. Post one issue comment beginning with `<!-- agent:spec-validation-fail round=N -->` and also containing `<!-- agent:spec-validation-circuit-breaker -->`, so the rejection is counted and the escalation remains identifiable.
-6. Escalate for human input.
-
-Only comments whose marker begins with `<!-- agent:spec-validation-fail` count toward the circuit breaker. Ordinary PR review comments or non-machine review feedback do not.
+The failure path above also applies the circuit breaker. Its single issue comment starts with `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->` and contains `<!-- agent:spec-validation-circuit-breaker -->`, so it counts once. Legacy standalone circuit-breaker comments count as rejections too. Ordinary PR review comments do not count.
 
 ### External blocker
 
@@ -140,7 +134,7 @@ Criteria are met but a dependency on a human or external system remains unresolv
 3. Apply `blocked`.
 4. Set `Status` to `Ready for Development`.
 
-When the blocker is later resolved, either a human clears `blocked` after completing the external action or the validator clears it after re-checking the dependency. The validator then re-runs the evaluation and either continues the normal promotion flow or leaves the item in `Planning` if the spec no longer passes.
+When the blocker is later resolved, either a human clears `blocked` after completing the external action or the validator clears it after re-checking the dependency. The validator then re-runs the evaluation and either continues the normal promotion flow or leaves the item in `Planning` if the spec no longer passes. A scope question raised while the spec is in `Planning` is different: after the human answers and clears `blocked`, route the issue through `/spec` first. Validation resumes only after the updated spec is pushed and a valid `spec-ready` handoff is posted.
 
 ## Open questions and human decisions
 

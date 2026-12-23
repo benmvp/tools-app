@@ -54,14 +54,14 @@ Resolve project and field IDs dynamically with `gh` each run:
 
 ## Selection
 
-Process a single `benmvp/tools-app` item that has neither `blocked` nor `parked` and is one of:
+Process one `benmvp/tools-app` item that has neither `blocked` nor `parked` and is one of:
 
 - **New spec:** `Status="Ready for Planning"` and `validated-refinement` is present.
-- **Rework:** `Status="Planning"`, `agent-specced` is present, `validated-spec` is absent, and `rework-pending` is true. Skip items that reached the rejection threshold unless asked for by number. See `SPEC_CRITERIA.md` for these terms.
+- **Rework:** `Status="Planning"`, `agent-specced` is present, `validated-spec` is absent, `rework-pending` is true, and no validation failure transition is pending. This includes answered human questions raised by `spec`. Skip items at the rejection threshold in sweep mode; a human may explicitly invoke `/spec <issue-number>` after clearing `blocked`. See `SPEC_CRITERIA.md` for these terms.
 
 This skill must work from issue-backed project items only. It never starts from a branch, PR, or review thread. If a project item is not issue-backed, it is not eligible.
 
-If multiple items qualify, of either kind, pick the one with the highest `Priority` value, then the oldest `createdAt`.
+If multiple items qualify, of either kind, pick the one with the highest `Priority` value, then the oldest `createdAt`. An explicit issue number selects only that issue and never overrides `blocked` or `parked`.
 
 ## Issue-to-PR linkage
 
@@ -107,21 +107,22 @@ The issue remains the canonical tracker. The PR is the review artifact for the s
 
 Reuse the issue's existing branch and draft PR. Do not create new ones, and leave `Status` in `Planning`.
 
-1. Verify the working tree is clean, record the current branch, then fetch and check out the PR's head branch.
-2. Read the latest `<!-- agent:spec-validation-fail` issue comment, the failing PR review and its inline comments (`gh api repos/benmvp/tools-app/pulls/<pr-number>/reviews` and `.../comments`), and any later comments.
+1. Record the original branch and verify the working tree is clean. Fetch and check out the linked PR branch without resetting any existing local commits. If a previous interrupted run left a local WIP commit on that branch, inspect and continue it.
+2. Read the latest rejection issue comment (a marker beginning with `<!-- agent:spec-validation-fail` or the legacy standalone `<!-- agent:spec-validation-circuit-breaker -->`), the associated failing PR review and its inline comments (`gh api repos/benmvp/tools-app/pulls/<pr-number>/reviews` and `.../comments`), the latest `spec-open-question`, and any later answer from the repository owner or a user with verified `write`, `maintain`, or `admin` permission.
 3. Revise the spec to address every cited gap, checking claims against current `origin/main`.
-4. If a gap needs a human decision, follow [Open question handling](#open-question-handling) and stop without posting `spec-ready`.
-5. Commit with `[skip ci]` and push to the same branch, using `gh stack push` if it is stack-managed. Verify the PR head includes the commit.
-6. Post this issue comment, which makes the spec eligible for validation again:
+4. If a gap needs a human decision or the latest scope question has not been answered, follow [Open question handling](#open-question-handling) and stop without posting `spec-ready`.
+5. Commit with `[skip ci]` and push to the same branch, using `gh stack push` if it is stack-managed. Verify that the pushed head descends from the revision evaluated by the latest rejection.
+6. Verify the GitHub identity used to post the handoff has repository `write`, `maintain`, or `admin` permission (the repository owner is accepted). Post this issue comment only after every cited gap and answered question is reflected in the spec, and the live PR head equals the full SHA in the marker:
    ```markdown
-   <!-- agent:spec-ready issue=<number> -->
+   <!-- agent:spec-ready issue=<number> pr=<pr-number> sha=<full-head-sha> fail=<latest-rejection-comment-id-or-none> question=<latest-question-comment-id-or-none> -->
    ## Spec reworked
 
    - **Draft PR:** #<pr-number>
    - **Head SHA:** `<head-sha>`
-   - **Addressed:** <each cited gap and how it was resolved>
+   - **Addressed:** <each cited gap and question answer, or `none` where absent>
    ```
-7. Restore the original branch and return a compact summary.
+7. Run cleanup on every exit after checkout. On success, restore the original branch after verifying the push. If stopping for a human answer after editing, commit the partial edits locally as an unpushed WIP commit on the PR branch, record its SHA, then restore the original branch. On the next run, continue that local commit; do not reset it. If preservation or branch restoration fails, stop and report the current branch and saved work instead of discarding changes.
+8. Return a compact summary.
 
 ## File layout
 
@@ -181,11 +182,11 @@ The spec must include:
 
 ## Open question handling
 
-If a human answer is required before the spec can be trusted, post a comment on the issue with a clear owner and change the item to the appropriate blocked path.
+If a human answer is required before the spec can be trusted, post an issue comment beginning with `<!-- agent:spec-open-question -->`, identify the question and owner, and apply `blocked`. Leave the issue in `Planning`. After the repository owner or an authorized maintainer answers and clears `blocked`, `/spec` incorporates the answer into the spec and linked PR and posts a valid `spec-ready` handoff. `/spec-validation` must not evaluate the issue before that handoff.
 
 This is not a validation failure. It is a genuine scope or decision dependency.
 
-When the blocker is resolved, the validator removes `blocked` and re-runs validation. A human may also clear `blocked` after resolving an external dependency they own, and the validator still re-checks the spec before continuing. The producer does not clear blockers directly.
+For external blockers unrelated to a scope question in `Planning`, the existing validator-owned blocker-removal flow in `SPEC_CRITERIA.md` still applies. The producer never removes `blocked`.
 
 ## PR review comment handling
 

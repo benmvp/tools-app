@@ -85,6 +85,14 @@ Resolution flow:
 5. If the spec still passes, the item continues normally.
 6. If the spec no longer passes, the item remains in `Planning` and `validated-spec` is removed.
 
+For a scope question raised by `spec` while the item is in `Planning`, clearing
+`blocked` does not make the spec ready for validation. The item stays in
+`Planning`; `/spec` must incorporate the human answer into the existing spec
+and linked PR and post a valid `spec-ready` handoff. Only then may
+`spec-validation` evaluate it. A `spec-open-question` newer than the last valid
+handoff keeps validation ineligible, even if someone clears `blocked` without
+providing an answer.
+
 ## `parked` items
 
 `parked` marks an item that a human deliberately excluded from automated processing. No stage adds or removes it.
@@ -117,21 +125,75 @@ spec producer         -> -label:blocked AND -label:parked AND (
                            (Status="Ready for Planning" AND label:validated-refinement)
                            OR (Status=Planning AND label:agent-specced
                                AND -label:validated-spec AND rework-pending
+                               AND NOT validation-transition-pending
                                AND rejectionCount<2))
-spec validation      -> -label:parked AND -label:blocked AND (
+spec producer directed -> issue=N AND Status=Planning AND label:agent-specced
+                          AND -label:validated-spec AND rework-pending
+                          AND NOT validation-transition-pending
+                          AND -label:blocked AND -label:parked
+spec validation      -> -label:parked AND (
+                           validation-transition-pending
+                           OR (-label:blocked AND (
                            (Status=Planning AND label:agent-specced
                             AND -label:validated-spec AND NOT rework-pending
+                            AND NOT spec-question-pending
+                            AND NOT validation-transition-pending
                             AND rejectionCount<2)
-                           OR (Status="Ready for Development" AND stale-spec))
+                           OR (Status="Ready for Development" AND stale-spec)))
+spec validation directed -> issue=N AND -label:parked AND -label:blocked
+                            AND NOT rework-pending AND NOT spec-question-pending
+                            AND NOT validation-transition-pending
+                            AND normal status/label eligibility
+                            AND (rejectionCount<2 OR a valid spec-ready handoff
+                                 after a human cleared blocked)
 next work item        -> Status="Ready for Development" AND label:validated-spec
                          AND -label:blocked AND -label:parked
 ```
 
-`rework-pending` is true when the issue has a comment whose marker begins with
-`<!-- agent:spec-validation-fail` and no `<!-- agent:spec-ready` comment newer
-than the latest one. `rejectionCount` is the number of those failure comments.
-Both count issue comments only, not PR reviews. Compare comments by
-`(created_at, comment ID)`, as in `DEVELOPMENT_CRITERIA.md`.
+`rejectionCount` counts unique issue comments whose marker begins with
+`<!-- agent:spec-validation-fail` or the legacy standalone
+`<!-- agent:spec-validation-circuit-breaker -->`. A comment containing both
+markers counts once. This includes legacy standalone circuit-breaker comments.
+`latestRejection` is the newest such comment. Count and order issue comments
+only, by `(created_at, comment ID)`, as in `DEVELOPMENT_CRITERIA.md`.
+
+New failure comments include `pr=N sha=<full-head-sha>`. The validator writes
+the issue failure comment before changing project status or labels, immediately
+making that PR revision ineligible for another evaluation. After the PR review,
+status, labels, and any `blocked` state have all been updated, it posts
+`<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->`.
+`validation-transition-pending` is true while the latest new-format failure
+lacks a matching settled marker. During that state the validator may only
+complete the already-recorded transition; it must not evaluate the spec again.
+Recovery takes precedence and is allowed even if `blocked` has already been
+applied. Legacy failures without `pr` and `sha` are treated as settled for
+transition recovery.
+
+`spec-question-pending` is true when an issue has a `spec-open-question`
+comment newer than its latest valid `spec-ready` handoff. `rework-pending` is
+true when either the latest rejection or the latest spec question has not been
+covered by a valid handoff. Rework handoffs are authored by the repository
+owner or a user whose GitHub repository permission is `write`, `maintain`, or
+`admin`. The marker identifies the current issue, linked PR, current full PR
+head SHA, and latest rejection and question comment IDs (or `none` when there
+is no corresponding trigger). The validator verifies the comment author's
+repository permission, issue-to-PR linkage, and that the live PR head equals
+the handoff SHA. The new head must descend from the SHA evaluated in the latest
+failure review. A legacy `spec-ready` marker is accepted only if its comment
+identifies this issue, its body records the linked PR and full head SHA, and
+the same author, head, and ancestry checks pass. Otherwise `/spec` must post a
+replacement handoff.
+
+When a scope question is pending, `/spec` must verify a later answer from the
+repository owner or a user with repository `write`, `maintain`, or `admin`
+permission before incorporating it and posting the handoff. `spec-validation`
+independently verifies that the qualifying answer comment exists after the
+question and before the handoff.
+
+Sweep queries exclude items at the rejection threshold. After a human clears
+`blocked`, an explicit `/spec <issue-number>` may resume rework at or above
+that threshold. `/spec-validation <issue-number>` may validate only after a
+valid handoff; it never bypasses the handoff gate.
 
 ## Comment markers
 
@@ -142,9 +204,10 @@ Every machine-authored comment starts with an HTML marker so other skills can lo
 | `<!-- agent:spec-pr issue=N -->` | `spec` | Draft PR metadata and link back to the issue |
 | `<!-- agent:spec-created pr=N -->` | `spec` | Official issue comment linking draft PR and spec artifact |
 | `<!-- agent:spec-open-question -->` | `spec` | Human answer needed to resolve scope uncertainty |
-| `<!-- agent:spec-ready issue=N -->` | `spec` | A failed spec has been reworked and is ready for validation again |
+| `<!-- agent:spec-ready issue=N pr=P sha=SHA fail=ID question=ID -->` | `spec` | A failed or question-blocked spec has been reworked and is ready for validation again |
 | `<!-- agent:spec-validation-pass -->` | `spec-validation` | Spec passed and item is ready for `Ready for Development` |
-| `<!-- agent:spec-validation-fail round=N -->` | `spec-validation` | Spec failed; `N` is the 1-based rejection count |
+| `<!-- agent:spec-validation-fail round=N pr=P sha=SHA -->` | `spec-validation` | Spec failed; `N` is the 1-based rejection count and `sha` is the evaluated PR head |
+| `<!-- agent:spec-validation-fail-settled issue=N round=N pr=P sha=SHA -->` | `spec-validation` | The recorded failure's PR review and project-state transition are complete |
 | `<!-- agent:spec-validation-blocked -->` | `spec-validation` | External blocker found; item promoted or held while waiting |
 | `<!-- agent:spec-validation-circuit-breaker -->` | `spec-validation` | Rejection threshold reached; human input is required before rework continues |
 
@@ -180,11 +243,12 @@ A validated item is stale when either is true:
 
 To guarantee the spec/reject cycle terminates:
 
-1. `spec` must read the latest issue comment whose marker begins with `<!-- agent:spec-validation-fail` and explicitly address every cited gap on the same branch and PR.
-2. `spec` posts `<!-- agent:spec-ready issue=N -->` only after every cited gap is addressed and pushed. `spec-validation` never evaluates a `rework-pending` item, whether sweeping or asked for it by number. A human who reworks a spec by hand posts the same marker.
-3. `spec-validation` counts rejections by prefix. Only comments whose marker begins with `<!-- agent:spec-validation-fail` count toward the breaker. Routine review comments or non-machine comments do not count.
-4. On the second rejection it applies `blocked`, leaving the item in `Planning` and escalating for human input. The issue comment begins with `<!-- agent:spec-validation-fail round=2 -->` and also contains `<!-- agent:spec-validation-circuit-breaker -->`, so the rejection is counted.
-5. Once the count reaches 2, both stages skip the item in sweep mode, via `-label:blocked` and the rejection threshold. After a human clears `blocked`, they may direct either skill at the issue by number.
+1. `spec` must read the latest rejection comment (including a legacy standalone circuit-breaker comment) and explicitly address every cited gap on the same branch and PR.
+2. The validator records a failure on the issue before changing status or labels. Until it posts a matching settled marker, another validator run only resumes that transition; it does not re-evaluate the same PR revision.
+3. `spec` posts a `spec-ready` handoff only after all cited gaps and any answered open question are reflected in the spec, pushed to the linked PR, and the live PR head matches the handoff SHA. The marker identifies the issue, PR, latest rejection comment ID, and latest question comment ID, using `none` when a trigger does not exist. The author must be the repository owner or have verified repository `write`, `maintain`, or `admin` permission. `spec-validation` rejects missing, unauthorized, stale, mismatched, or non-ancestor handoffs. A human who reworks a spec manually follows the same handoff requirements.
+4. `spec-validation` counts each issue comment beginning with `<!-- agent:spec-validation-fail` or the legacy standalone `<!-- agent:spec-validation-circuit-breaker -->` once. Routine PR comments do not count.
+5. On the second rejection it applies `blocked`, leaves the item in `Planning`, and escalates for human input. The issue comment begins with `<!-- agent:spec-validation-fail round=2 pr=P sha=SHA -->` and also contains `<!-- agent:spec-validation-circuit-breaker -->`; this is one counted rejection.
+6. Once the count reaches 2, both stages skip the item in sweep mode. After a human clears `blocked`, they may explicitly invoke `/spec <issue-number>` to rework it. Validation remains ineligible until `/spec` has completed and posted a valid handoff.
 
 ## Comment formatting rules
 
