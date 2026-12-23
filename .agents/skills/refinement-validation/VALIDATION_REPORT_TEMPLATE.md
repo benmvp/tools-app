@@ -15,7 +15,7 @@ shifts as criteria change; names do not.
 ## Pass comment
 
 ```markdown
-<!-- agent:validation-pass -->
+<!-- agent:refinement-validation-pass -->
 ## Refinement validated
 
 This issue meets the refinement criteria and has been promoted to
@@ -79,7 +79,7 @@ validated. This restates existing information only; nothing here is new.
 ## Fail comment
 
 ```markdown
-<!-- agent:validation-fail round=N -->
+<!-- agent:refinement-validation-fail round=N -->
 ## Refinement not yet sufficient for promotion
 
 This issue does not meet the refinement criteria, so it stays in `Backlog`.
@@ -111,7 +111,7 @@ Rejection **N** of 3.
 
 ### Next step
 
-Run `/backlog-refinement`. It must address every gap above before this issue can
+Run `/refinement`. It must address every gap above before this issue can
 be promoted to `Ready for Planning`.
 ```
 
@@ -132,7 +132,7 @@ Use on the third rejection. The item stays in `Backlog` and is escalated for
 human input instead of being refined again.
 
 ```markdown
-<!-- agent:validation-fail round=3 -->
+<!-- agent:refinement-validation-fail round=3 -->
 ## Refinement blocked after 3 rejections
 
 This issue has now failed validation three times. Further agent refinement is
@@ -173,7 +173,7 @@ Criteria are met, but an unresolved external dependency exists. The item is
 well-defined and waiting, so it is promoted normally and marked `blocked`.
 
 ```markdown
-<!-- agent:validation-blocked -->
+<!-- agent:refinement-validation-blocked -->
 ## Refinement valid, blocked externally
 
 This issue meets the refinement criteria and has been promoted to
