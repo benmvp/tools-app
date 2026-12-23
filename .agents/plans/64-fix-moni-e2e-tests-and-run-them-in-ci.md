@@ -17,7 +17,7 @@
   - Rebuilding the iPhone 13/mobile Playwright suite or adding new mobile coverage, as called out in #64.
   - Fixing unrelated application behavior unless it is required to make a valid existing test reflect the intended Moni product behavior.
   - Expanding the issue into #65's test-waiver workflow or changing development-validation behavior.
-- **Deferred follow-ups:** Moni mobile coverage and any unrelated product defects discovered outside the existing desktop suite remain separate issues.
+- **Deferred follow-ups:** Moni mobile coverage and any unrelated product defects discovered outside the existing desktop suite remain separate issues. Other content copied from Codemata in the Moni docs, including CI claims unrelated to E2E, is also out of scope.
 
 ## Constraints
 
@@ -61,14 +61,15 @@
    - Where a valid existing test exposes a product defect, make the smallest application fix. If it needs more than that, stop and ask on the issue.
    - Done when the `firefox-desktop` project passes against the production build.
 3. **Phase 3: Add Moni CI coverage**
-   - Add a Moni production build step/artifact to the CI build stage.
-   - Add a dependent Moni desktop E2E job that downloads the artifact, installs Firefox/Playwright dependencies, runs `pnpm test:e2e --project=firefox-desktop`, and uploads `apps/moni/playwright-report/` on failure.
+   - Add a Moni production build step to the CI build stage and upload `apps/moni/.next` as `moni-build`, with `include-hidden-files: true`.
+   - Add a dependent Moni desktop E2E job that downloads the artifact, installs Firefox/Playwright dependencies, runs `pnpm test:e2e --project=firefox-desktop`, and uploads `apps/moni/playwright-report/` on failure as `moni-playwright-report`. The Codemata job already uses `playwright-report`, and artifact names must be unique in a run.
    - Keep mobile coverage out of the CI command.
    - Done when a workflow-equivalent local run completes and the CI YAML has a deterministic build-to-E2E dependency.
 4. **Phase 4: Verification and handoff**
    - Run targeted Moni unit/type/lint/format checks plus the production build and full desktop suite.
    - Validate that CI workflow syntax and artifact paths reference existing files/directories.
-   - Done when all in-scope desktop tests pass and CI artifacts are configured correctly.
+   - Make the documentation updates listed below.
+   - Done when all in-scope desktop tests pass, CI artifacts are configured correctly, and the listed documents match the implementation.
 
 ## Verification plan
 
@@ -85,10 +86,12 @@
 ## Knowledge-base and documentation update
 
 - **Docs or knowledge updates required:**
-  - Update directly relevant testing/CI documentation if the repository's documented test strategy or Moni commands differ from the implementation.
-  - No app architecture document change is anticipated unless CI/build behavior is considered canonical in existing docs.
-- **Owner / task:** Implementer updates only docs directly contradicted or made incomplete by the new CI job.
-- **Required follow-up via `/living-docs-contract`:** Yes, after implementation if CI or testing architecture documentation changes; not before the code is validated.
+  - `apps/moni/specs/current-state.md`: under **Testing and Quality Reality**, record that the Moni desktop E2E suite runs in CI; add `.github/workflows/ci.yml` and `apps/moni/playwright.config.ts` as evidence links; update **Last Updated**.
+  - `apps/moni/TESTING.md`: in **Continuous Integration**, add the Moni build and desktop E2E job, port `3334` (set by the `build:test` script, alongside Codemata's `3333`), and the `moni-build` and `moni-playwright-report` artifacts. Correct the port and directory in the **E2E Tests** section where they describe Codemata's values as Moni's.
+  - `apps/moni/README.md`: yes, it needs edits. Correct the E2E port and test counts under **E2E & Accessibility Testing**, and describe the Moni E2E job under **Continuous Integration**.
+  - `apps/moni/specs/architecture-contracts.md`: no change; it makes no CI or E2E claims.
+- **Owner / task:** The implementer makes these updates in Phase 4.
+- **Required follow-up via `/living-docs-contract`:** Yes. Run it during implementation for the `current-state.md` update.
 
 ## Risks and assumptions
 
