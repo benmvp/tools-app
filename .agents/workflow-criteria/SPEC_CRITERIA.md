@@ -291,13 +291,17 @@ owner or a user whose GitHub repository permission is `write`, `maintain`, or
 head SHA, and latest unresolved rejection and question comment IDs (or `none`
 when there is no corresponding trigger). The validator verifies the comment
 author's repository permission, issue-to-PR linkage, and that the live PR head
-equals the handoff SHA. When a rejection is cited, the new head must be a different
-commit descended from its evaluated failure SHA. Recover a legacy failure SHA
-from its associated PR review; if it cannot be verified, stop for human review.
-Question-only handoffs have no failure ancestry requirement. A legacy
+equals the handoff SHA. When a rejection is cited, the issue's spec file under
+`.agents/plans/` must differ in content between its evaluated failure SHA and
+the handoff SHA. Compare content, not commit ancestry: a rebase, amend, or
+squash does not invalidate a handoff, and rewriting history alone is not rework.
+Read the spec at the failure SHA from GitHub if a rewrite removed that commit
+from the branch. Recover a legacy failure SHA from its associated PR review; if
+the SHA or its spec cannot be verified, stop for human review.
+Question-only handoffs have no failure comparison requirement. A legacy
 `spec-ready` marker is accepted only if its comment
 identifies this issue, its body records the linked PR and full head SHA, and
-the same author, head, and applicable ancestry checks pass. Otherwise `/spec`
+the same author, head, and applicable content checks pass. Otherwise `/spec`
 must post a replacement handoff.
 
 When a scope question is pending, `/spec` must verify a later answer from the
@@ -416,7 +420,7 @@ To guarantee the spec/reject cycle terminates:
 
 1. If there is an unresolved rejection, `spec` must read its latest comment (including a legacy standalone circuit-breaker comment) and explicitly address every cited gap on the same branch and PR.
 2. The validator records a failure on the issue before changing status or labels. Until it posts a matching settled marker, another validator run only resumes that transition; it does not re-evaluate the same PR revision.
-3. `spec` posts a `spec-ready` handoff only after all unresolved gaps and answered questions are reflected in the spec, pushed to the linked PR, and the live PR head matches the handoff SHA. The marker identifies the issue, PR, latest unresolved rejection and question comment IDs, using `none` when a trigger does not exist. The author must be the repository owner or have verified repository `write`, `maintain`, or `admin` permission. `spec-validation` rejects missing, unauthorized, stale, mismatched, or (when a rejection exists) non-ancestor handoffs. A human who reworks a spec manually follows the same handoff requirements.
+3. `spec` posts a `spec-ready` handoff only after all unresolved gaps and answered questions are reflected in the spec, pushed to the linked PR, and the live PR head matches the handoff SHA. The marker identifies the issue, PR, latest unresolved rejection and question comment IDs, using `none` when a trigger does not exist. The author must be the repository owner or have verified repository `write`, `maintain`, or `admin` permission. `spec-validation` rejects missing, unauthorized, stale, mismatched, or (when a rejection exists) unchanged-spec handoffs. A human who reworks a spec manually follows the same handoff requirements.
 4. `spec-validation` counts each trusted issue comment matching the exact shared rejection matcher once. Routine PR comments and settled markers do not count.
 5. On the second rejection it applies `blocked`, leaves the item in `Planning`, and escalates for human input. The issue comment begins with `<!-- agent:spec-validation-fail round=2 pr=P sha=SHA -->` and also contains `<!-- agent:spec-validation-circuit-breaker -->`; this is one counted rejection.
 6. Once the count reaches 2, both stages skip the item in sweep mode. After a human clears `blocked`, they may explicitly invoke `/spec <issue-number>` to rework it. Validation remains ineligible until unresolved triggers have a valid handoff; previously closed triggers do not require rework again.
