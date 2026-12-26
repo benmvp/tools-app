@@ -97,7 +97,8 @@ item before it proceeds.
 6. Against that exact checkout, read the spec file, the PR diff, docs, and
    tests, and evaluate them against each other and the repo. Verify repo health
    without mutating files (`pnpm lint` and `pnpm type-check`; never
-   `pnpm format`).
+   `pnpm format`). Never rebase or push the branch; see
+   [Keeping PR branches current](../../workflow-criteria/SPEC_CRITERIA.md#keeping-pr-branches-current).
 7. Evaluate every criterion and record the verdict.
 8. Recheck the remote PR head SHA against the SHA evaluated in step 4 before
    publishing any outcome (pass, fail, circuit breaker, or external blocker).

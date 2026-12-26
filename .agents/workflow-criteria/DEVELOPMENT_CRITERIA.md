@@ -45,6 +45,12 @@ Consequences that all stages depend on:
   `validated-development` so the item cannot appear ready while rework is
   pending.
 
+## Keeping PR branches current
+
+`development` rebases the PR branch before it starts work, and
+`development-validation` never does. The rules are in
+[`SPEC_CRITERIA.md`](SPEC_CRITERIA.md#keeping-pr-branches-current).
+
 ## Criteria
 
 An implementation is sufficient for `Code Review` when all of the following are

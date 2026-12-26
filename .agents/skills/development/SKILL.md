@@ -87,7 +87,10 @@ qualify, pick the one with the highest `Priority` value, then the oldest
 6. Set `Status` to `In Development` and check out the issue's existing branch
    (created by `/spec`); do not create a new branch or a new PR. The linked PR
    may already be ready for review after a prior implementation pass; do not
-   require it to be a draft or change its draft state during rework.
+   require it to be a draft or change its draft state during rework. After
+   confirming this run still owns the lease, rebase the branch as described in
+   [Keeping PR branches current](../../workflow-criteria/SPEC_CRITERIA.md#keeping-pr-branches-current).
+   Record any resulting spec change under step 9.
 7. Confirm this run still owns the latest `development-started` lease before
    posting `<!-- agent:development-lease-renewed issue=N run=ID -->` for each
    implementation phase and long-running check, and confirm ownership again
@@ -107,10 +110,11 @@ qualify, pick the one with the highest `Priority` value, then the oldest
 12. Run `/check-repo` (`pnpm format`, `pnpm lint`,
     `pnpm type-check`) once, after all edits are made.
 13. Commit and push all implementation, test, documentation, and spec changes
-    after the checks pass. Use `gh stack push` for a stack-managed branch;
-    otherwise push the linked branch using the repository workflow. Verify the
-    PR's remote head includes the commit. If no new commit is needed, still
-    verify that the intended changes are already present on the remote branch.
+    after the checks pass. Push them and any rebase using the push rules in
+    [Keeping PR branches current](../../workflow-criteria/SPEC_CRITERIA.md#keeping-pr-branches-current).
+    Verify the PR's remote head equals the local head. If there is nothing to
+    push, still verify that the intended changes are already on the remote
+    branch.
 14. Update the PR: remove draft status if it is still a draft, rewrite the
     description with the real implementation summary and testing evidence, and
     change `Refs #N` to `Closes #N` / `Fixes #N`.

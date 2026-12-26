@@ -35,6 +35,42 @@ Consequences that all stages depend on:
 - Failure is not a move. A rejected spec remains in `Planning`, where rework happens.
 - A regression is when a valid item in `Ready for Development` or `Planning` later fails validation and is moved back to the preceding active column.
 
+## Keeping PR branches current
+
+Applies to `spec`, `development`, and both of their validators.
+
+**Producers rebase before they start work.** After claiming or selecting the
+item and checking out its existing PR branch, and before reading code or
+editing:
+
+1. Fetch, then record the remote PR head SHA and that commit's merge base with
+   `origin/main`. Use the remote head even when resuming local work, so an
+   interrupted run still reviews what changed.
+2. Rebase onto `origin/main`, or run `gh stack rebase` if the branch is
+   stack-managed. Skip this if the branch already contains `origin/main`. If
+   `pnpm-lock.yaml` changed, run `pnpm install --frozen-lockfile`.
+3. Review what changed on `main` since the recorded merge base
+   (`git diff --name-only <merge-base> origin/main`). Recheck every spec claim
+   those changes could affect, and update the spec where they do.
+4. Push the rebase together with the run's other changes, even if there are
+   none. Use `gh stack push` if stack-managed; otherwise use
+   `git push --force-with-lease=<branch>:<recorded-head-sha>`, never `--force`.
+   If the push is rejected, someone else updated the branch: stop and report.
+
+Resolve a conflict only when the correct result is clear from the spec and both
+sides. Otherwise abort the rebase and follow the skill's open question handling.
+
+`development` rebases only after `Status` is `In Development`. A new head makes
+a spec in `Ready for Development` stale.
+
+**Validators never rebase or push.** A handoff and its verdict belong to one
+exact head SHA. `spec-validation` fetches `origin/main` and checks the spec's
+claims about existing code against it, not against the branch's older copy.
+Being behind `main` is not a failure by itself; a spec claim that `main` now
+contradicts is. `development-validation` evaluates the code at the PR head.
+
+A rebase alone is not rework and does not address a rejection.
+
 ## Criteria
 
 A spec is sufficient for `Ready for Development` when all of the following are true:
